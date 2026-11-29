@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T08:54:49+09:00",
+  "updated_at": "2026-11-29T16:53:12+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
@@ -12,7 +12,7 @@
       },
       "wind": {
         "direction": "서풍",
-        "speed": "2.2m/s"
+        "speed": "2.0m/s"
       }
     },
     {
@@ -25,7 +25,7 @@
       },
       "wind": {
         "direction": "남풍",
-        "speed": "2.5m/s"
+        "speed": "2.3m/s"
       }
     },
     {
@@ -38,7 +38,7 @@
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "2.0m/s"
+        "speed": "1.7m/s"
       }
     },
     {
@@ -50,8 +50,8 @@
         "max": "13.0"
       },
       "wind": {
-        "direction": "동풍",
-        "speed": "1.1m/s"
+        "direction": "동남동풍",
+        "speed": "1.0m/s"
       }
     },
     {
