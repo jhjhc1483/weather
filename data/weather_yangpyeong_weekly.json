@@ -1,35 +1,22 @@
 {
-  "updated_at": "2026-12-01T12:00:06+09:00",
+  "updated_at": "2026-12-02T08:01:15+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
       "label": "오늘",
-      "date_display": "12.01 (화)",
-      "overview": "맑음",
+      "date_display": "12.02 (수)",
+      "overview": "흐림",
       "temperature": {
-        "min": "2.0",
-        "max": "12.0"
+        "min": "-1.0",
+        "max": "14.0"
       },
       "wind": {
-        "direction": "서북서풍",
-        "speed": "1.9m/s"
+        "direction": "동남동풍",
+        "speed": "1.5m/s"
       }
     },
     {
       "label": "내일",
-      "date_display": "12.02 (수)",
-      "overview": "흐림",
-      "temperature": {
-        "min": "-2.0",
-        "max": "13.0"
-      },
-      "wind": {
-        "direction": "동북동풍",
-        "speed": "1.2m/s"
-      }
-    },
-    {
-      "label": "모레",
       "date_display": "12.03 (목)",
       "overview": "흐리고 비",
       "temperature": {
@@ -37,29 +24,42 @@
         "max": "13.0"
       },
       "wind": {
-        "direction": "서풍",
-        "speed": "1.8m/s"
+        "direction": "서북서풍",
+        "speed": "2.3m/s"
       }
     },
     {
-      "label": "3일후",
+      "label": "모레",
       "date_display": "12.04 (금)",
       "overview": "맑음",
       "temperature": {
         "min": "0.0",
-        "max": "12.0"
+        "max": "11.0"
       },
       "wind": {
-        "direction": "남동풍",
-        "speed": "1.0m/s"
+        "direction": "남남서풍",
+        "speed": "1.5m/s"
+      }
+    },
+    {
+      "label": "3일후",
+      "date_display": "12.05 (토)",
+      "overview": "흐리고 비",
+      "temperature": {
+        "min": "0.0",
+        "max": "11.0"
+      },
+      "wind": {
+        "direction": "동풍",
+        "speed": "1.2m/s"
       }
     },
     {
       "label": "4일후",
-      "date_display": "12.05 (토)",
-      "overview": "흐림/흐리고 비",
+      "date_display": "12.06 (일)",
+      "overview": "흐리고 비",
       "temperature": {
-        "min": "5.0",
+        "min": "10.0",
         "max": "15.0"
       },
       "wind": {
@@ -69,11 +69,11 @@
     },
     {
       "label": "5일후",
-      "date_display": "12.06 (일)",
+      "date_display": "12.07 (월)",
       "overview": "흐리고 비",
       "temperature": {
-        "min": "9.0",
-        "max": "14.0"
+        "min": "8.0",
+        "max": "13.0"
       },
       "wind": {
         "direction": "-",
@@ -82,11 +82,11 @@
     },
     {
       "label": "6일후",
-      "date_display": "12.07 (월)",
-      "overview": "흐리고 비",
+      "date_display": "12.08 (화)",
+      "overview": "흐림",
       "temperature": {
-        "min": "8.0",
-        "max": "12.0"
+        "min": "7.0",
+        "max": "11.0"
       },
       "wind": {
         "direction": "-",
