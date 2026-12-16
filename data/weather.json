@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-17T00:35:08+09:00",
+  "updated_at": "2026-12-17T05:42:30+09:00",
   "base_date": "20261217",
   "date_display": "12.17",
   "day_of_week": "목",
-  "time_display": "00:35",
+  "time_display": "05:42",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -12,54 +12,8 @@
   },
   "locations": {
     "양평": {
-      "overview": "비 / 비",
-      "overview_1": "비",
-      "overview_2": "비",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "11",
-        "pm10_grade": "좋음",
-        "pm25": "7",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "양평읍",
-        "primary_station": "양평읍"
-      },
-      "temperature": {
-        "current": "5.6",
-        "feels_like": "5.6",
-        "min": "0.0",
-        "max": "5.6"
-      },
-      "wind": {
-        "direction": "남서풍",
-        "speed": "0.8m/s"
-      },
-      "rain_accumulated": 0.4,
-      "rain_accumulated_type": "비",
-      "rain_forecast": [
-        {
-          "time_range": "00:00~10:00",
-          "amount": 10.5,
-          "ptype": "비/눈"
-        }
-      ],
-      "alerts": [],
-      "hourly_rn1": {
-        "00": 0.5
-      },
-      "hourly_pty": {
-        "00": 1
-      },
-      "forecast_summary": "🌨️ 00:00~10:00 비 또는 눈 예보(강수량 10.5mm)! 우산을 챙기고 미끄럼에 주의하세요."
-    },
-    "경산": {
-      "overview": "비 / 비",
-      "overview_1": "비",
+      "overview": "비/눈 / 비",
+      "overview_1": "비/눈",
       "overview_2": "비",
       "overview_labels": [
         "금일 오전",
@@ -69,6 +23,54 @@
       "dust": {
         "pm10": "5",
         "pm10_grade": "좋음",
+        "pm25": "2",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "양평읍",
+        "primary_station": "양평읍"
+      },
+      "temperature": {
+        "current": "5.8",
+        "feels_like": "5.8",
+        "min": "0.0",
+        "max": "5.8"
+      },
+      "wind": {
+        "direction": "북동풍",
+        "speed": "0.2m/s"
+      },
+      "rain_accumulated": 5.4,
+      "rain_accumulated_type": "비",
+      "rain_forecast": [
+        {
+          "time_range": "05:00~08:00",
+          "amount": 2.5,
+          "ptype": "비"
+        }
+      ],
+      "alerts": [],
+      "hourly_rn1": {
+        "00": 0.5,
+        "05": 2.0
+      },
+      "hourly_pty": {
+        "00": 1,
+        "05": 1
+      },
+      "forecast_summary": "☔ 05:00~08:00 비 예보(예상 2.5mm)! 우산을 챙기세요."
+    },
+    "경산": {
+      "overview": "비 / 흐림",
+      "overview_1": "비",
+      "overview_2": "흐림",
+      "overview_labels": [
+        "금일 오전",
+        "금일 오후"
+      ],
+      "overview_slot": "AM",
+      "dust": {
+        "pm10": "2",
+        "pm10_grade": "좋음",
         "pm25": "1",
         "pm25_grade": "좋음",
         "is_fallback": false,
@@ -76,32 +78,34 @@
         "primary_station": "시지동"
       },
       "temperature": {
-        "current": "7.3",
-        "feels_like": "7.3",
+        "current": "6.7",
+        "feels_like": "6.7",
         "min": "3.0",
         "max": "9.0"
       },
       "wind": {
-        "direction": "북동풍",
-        "speed": "0.6m/s"
+        "direction": "서풍",
+        "speed": "0.8m/s"
       },
-      "rain_accumulated": 0.5,
+      "rain_accumulated": 3.5,
       "rain_accumulated_type": "비",
       "rain_forecast": [
         {
-          "time_range": "02:00~05:00",
-          "amount": 1.5,
+          "time_range": "05:00~07:00",
+          "amount": 1.0,
           "ptype": "비"
         }
       ],
       "alerts": [],
       "hourly_rn1": {
-        "00": 0.5
+        "00": 0.5,
+        "05": 0.5
       },
       "hourly_pty": {
-        "00": 1
+        "00": 1,
+        "05": 5
       },
-      "forecast_summary": "☔ 02:00~05:00 비 예보(예상 1.5mm)! 우산을 챙기세요."
+      "forecast_summary": "☔ 05:00~07:00 비 예보(예상 1.0mm)! 우산을 챙기세요."
     },
     "사천": {
       "overview": "비 / 구름많음",
@@ -113,17 +117,17 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "6",
+        "pm10": "5",
         "pm10_grade": "좋음",
-        "pm25": "4",
+        "pm25": "0",
         "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "사천읍",
+        "is_fallback": true,
+        "station_used": "향촌동",
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "6.6",
-        "feels_like": "6.6",
+        "current": "6.4",
+        "feels_like": "6.4",
         "min": "2.0",
         "max": "9.0"
       },
@@ -131,24 +135,13 @@
         "direction": "북풍",
         "speed": "0.0m/s"
       },
-      "rain_accumulated": 0.5,
+      "rain_accumulated": 1.5,
       "rain_accumulated_type": "비",
-      "rain_forecast": [
-        {
-          "time_range": "02:00~04:00",
-          "amount": 1.0,
-          "ptype": "비"
-        },
-        {
-          "time_range": "06:00~08:00",
-          "amount": 1.0,
-          "ptype": "비"
-        }
-      ],
+      "rain_forecast": [],
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "☔ 02:00~04:00 비 예보(예상 2.0mm)! 우산을 챙기세요."
+      "forecast_summary": "⛅ 구름이 많은 날씨입니다 (현재 6.4℃)."
     },
     "함안": {
       "overview": "비 / 비",
@@ -160,46 +153,37 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "4",
+        "pm10": "3",
         "pm10_grade": "좋음",
-        "pm25": "7",
+        "pm25": "1",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "가야읍",
         "primary_station": "가야읍"
       },
       "temperature": {
-        "current": "6.7",
-        "feels_like": "6.7",
+        "current": "6.4",
+        "feels_like": "6.4",
         "min": "3.0",
         "max": "9.0"
       },
       "wind": {
-        "direction": "서북서풍",
-        "speed": "1.1m/s"
+        "direction": "동풍",
+        "speed": "0.1m/s"
       },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [
-        {
-          "time_range": "03:00~04:00",
-          "amount": 0.5,
-          "ptype": "비"
-        },
-        {
-          "time_range": "06:00~08:00",
-          "amount": 1.0,
-          "ptype": "비"
-        }
-      ],
+      "rain_accumulated": 1.0,
+      "rain_accumulated_type": "비",
+      "rain_forecast": [],
       "alerts": [],
       "hourly_rn1": {
-        "00": 0.5
+        "00": 0.5,
+        "05": 0.5
       },
       "hourly_pty": {
-        "00": 1
+        "00": 1,
+        "05": 1
       },
-      "forecast_summary": "☔ 03:00~04:00 비 예보(예상 1.5mm)! 우산을 챙기세요."
+      "forecast_summary": "🌤️ 현재 날씨는 비 / 비입니다 (6.4℃)."
     },
     "성주": {
       "overview": "비 / 흐림",
@@ -211,37 +195,41 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "6",
+        "pm10": "4",
         "pm10_grade": "좋음",
-        "pm25": "11",
+        "pm25": "5",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "성주군",
         "primary_station": "성주군"
       },
       "temperature": {
-        "current": "6.2",
-        "feels_like": "6.2",
+        "current": "5.8",
+        "feels_like": "5.8",
         "min": "3.0",
         "max": "8.0"
       },
       "wind": {
-        "direction": "서남서풍",
-        "speed": "1.2m/s"
+        "direction": "남풍",
+        "speed": "0.8m/s"
       },
-      "rain_accumulated": 0.5,
+      "rain_accumulated": 2.5,
       "rain_accumulated_type": "비",
       "rain_forecast": [
         {
-          "time_range": "02:00~05:00",
-          "amount": 2.0,
+          "time_range": "05:00~07:00",
+          "amount": 1.0,
           "ptype": "비"
         }
       ],
       "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "☔ 02:00~05:00 비 예보(예상 2.0mm)! 우산을 챙기세요."
+      "hourly_rn1": {
+        "05": 0.5
+      },
+      "hourly_pty": {
+        "05": 1
+      },
+      "forecast_summary": "☔ 05:00~07:00 비 예보(예상 1.0mm)! 우산을 챙기세요."
     },
     "세종": {
       "overview": "비 / 비",
@@ -253,41 +241,43 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "7",
+        "pm10": "8",
         "pm10_grade": "좋음",
-        "pm25": "9",
+        "pm25": "7",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "아름동",
         "primary_station": "아름동"
       },
       "temperature": {
-        "current": "6.1",
-        "feels_like": "6.1",
+        "current": "5.3",
+        "feels_like": "5.3",
         "min": "3.0",
         "max": "7.0"
       },
       "wind": {
-        "direction": "남서풍",
-        "speed": "0.2m/s"
+        "direction": "북북서풍",
+        "speed": "0.1m/s"
       },
-      "rain_accumulated": 0.1,
+      "rain_accumulated": 2.0,
       "rain_accumulated_type": "비",
       "rain_forecast": [
         {
-          "time_range": "00:00~05:00",
-          "amount": 3.5,
+          "time_range": "05:00~08:00",
+          "amount": 1.5,
           "ptype": "비"
         }
       ],
       "alerts": [],
       "hourly_rn1": {
-        "00": 0.8
+        "00": 0.8,
+        "05": 0.4
       },
       "hourly_pty": {
-        "00": 1
+        "00": 1,
+        "05": 1
       },
-      "forecast_summary": "☔ 00:00~05:00 비 예보(예상 3.5mm)! 우산을 챙기세요."
+      "forecast_summary": "☔ 05:00~08:00 비 예보(예상 1.5mm)! 우산을 챙기세요."
     },
     "계룡": {
       "overview": "비 / 비",
@@ -299,7 +289,7 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "13",
+        "pm10": "11",
         "pm10_grade": "좋음",
         "pm25": "2",
         "pm25_grade": "좋음",
@@ -308,32 +298,34 @@
         "primary_station": "엄사면"
       },
       "temperature": {
-        "current": "5.3",
-        "feels_like": "5.3",
-        "min": "3.0",
+        "current": "5.4",
+        "feels_like": "4.7",
+        "min": "2.0",
         "max": "6.0"
       },
       "wind": {
-        "direction": "북풍",
-        "speed": "0.0m/s"
+        "direction": "남남서풍",
+        "speed": "1.3m/s"
       },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
+      "rain_accumulated": 2.5,
+      "rain_accumulated_type": "비",
       "rain_forecast": [
         {
-          "time_range": "00:00~05:00",
-          "amount": 4.5,
+          "time_range": "05:00~08:00",
+          "amount": 1.5,
           "ptype": "비"
         }
       ],
       "alerts": [],
       "hourly_rn1": {
-        "00": 0.5
+        "00": 0.5,
+        "05": 0.3
       },
       "hourly_pty": {
-        "00": 1
+        "00": 1,
+        "05": 1
       },
-      "forecast_summary": "☔ 00:00~05:00 비 예보(예상 4.5mm)! 우산을 챙기세요."
+      "forecast_summary": "☔ 05:00~08:00 비 예보(예상 1.5mm)! 우산을 챙기세요."
     },
     "임실": {
       "overview": "비 / 비",
@@ -345,51 +337,43 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "10",
+        "pm10": "7",
         "pm10_grade": "좋음",
-        "pm25": "4",
+        "pm25": "1",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "임실읍",
         "primary_station": "임실읍"
       },
       "temperature": {
-        "current": "6.2",
-        "feels_like": "6.2",
+        "current": "5.7",
+        "feels_like": "5.0",
         "min": "2.0",
-        "max": "6.2"
+        "max": "5.7"
       },
       "wind": {
         "direction": "북풍",
-        "speed": "0.3m/s"
+        "speed": "1.3m/s"
       },
-      "rain_accumulated": 0.3,
+      "rain_accumulated": 2.2,
       "rain_accumulated_type": "비",
       "rain_forecast": [
         {
-          "time_range": "00:00~05:00",
-          "amount": 2.5,
-          "ptype": "비"
-        },
-        {
-          "time_range": "06:00~08:00",
+          "time_range": "11:00~13:00",
           "amount": 1.0,
-          "ptype": "비"
-        },
-        {
-          "time_range": "09:00~13:00",
-          "amount": 2.0,
           "ptype": "비"
         }
       ],
       "alerts": [],
       "hourly_rn1": {
-        "00": 0.6
+        "00": 0.6,
+        "05": 0.2
       },
       "hourly_pty": {
-        "00": 1
+        "00": 1,
+        "05": 1
       },
-      "forecast_summary": "☔ 00:00~05:00 비 예보(예상 5.5mm)! 우산을 챙기세요."
+      "forecast_summary": "☔ 11:00~13:00 비 예보(예상 1.0mm)! 우산을 챙기세요."
     }
   },
   "location_order": [
