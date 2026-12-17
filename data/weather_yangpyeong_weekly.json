@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T15:27:40+09:00",
+  "updated_at": "2026-12-17T22:40:39+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
@@ -12,7 +12,7 @@
       },
       "wind": {
         "direction": "서풍",
-        "speed": "2.9m/s"
+        "speed": "3.0m/s"
       }
     },
     {
@@ -25,7 +25,7 @@
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "2.0m/s"
+        "speed": "2.5m/s"
       }
     },
     {
@@ -38,7 +38,7 @@
       },
       "wind": {
         "direction": "북서풍",
-        "speed": "1.3m/s"
+        "speed": "2.2m/s"
       }
     },
     {
@@ -51,7 +51,7 @@
       },
       "wind": {
         "direction": "북북동풍",
-        "speed": "1.0m/s"
+        "speed": "2.2m/s"
       }
     },
     {
@@ -59,12 +59,12 @@
       "date_display": "12.21 (월)",
       "overview": "맑음",
       "temperature": {
-        "min": "-3.0",
-        "max": "4.0"
+        "min": "-5.0",
+        "max": "2.0"
       },
       "wind": {
-        "direction": "-",
-        "speed": "-"
+        "direction": "북북서풍",
+        "speed": "1.1m/s"
       }
     },
     {
@@ -72,7 +72,7 @@
       "date_display": "12.22 (화)",
       "overview": "맑음",
       "temperature": {
-        "min": "-5.0",
+        "min": "-4.0",
         "max": "5.0"
       },
       "wind": {
@@ -85,8 +85,8 @@
       "date_display": "12.23 (수)",
       "overview": "맑음/구름많음",
       "temperature": {
-        "min": "-3.0",
-        "max": "6.0"
+        "min": "-4.0",
+        "max": "7.0"
       },
       "wind": {
         "direction": "-",
