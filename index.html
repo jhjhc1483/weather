@@ -13,6 +13,84 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- 모바일에서 'PC 버전으로 보기' 선택 시 상단에 노출되는 복귀 바 (PC 화면에서는 항상 숨김) -->
+  <div class="mobile-pc-return-bar" id="mobile-pc-return-bar" role="region" aria-label="보기 모드 전환">
+    <span class="mobile-pc-return-text">🖥️ 현재 PC 버전(전체 표)으로 보고 있습니다</span>
+    <button type="button" class="mobile-pc-return-btn" id="return-mobile-view-btn">📱 모바일 보기</button>
+  </div>
+
+  <!-- 모바일 전용 대시보드 (A안 · <= 768px 전용, PC 화면에서는 display:none) -->
+  <div class="mobile-dashboard" id="mobile-dashboard" aria-label="모바일 기상예보 대시보드">
+    <header class="m-header">
+      <div class="m-header-top">
+        <div class="m-title-wrap">
+          <h1 class="m-title" id="m-main-title">기상예보</h1>
+          <div class="m-sub-row">
+            <span class="m-time-badge" id="m-time-display">--:-- 기준</span>
+            <span class="m-refresh-status" id="m-refresh-status" style="display: none;"></span>
+          </div>
+        </div>
+        <div class="m-header-actions">
+          <button type="button" class="m-icon-btn m-refresh-btn" id="m-refresh-btn" title="지금 데이터 갱신 요청" aria-label="지금 데이터 갱신">
+            <svg class="refresh-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+          <button type="button" class="m-icon-btn m-diag-btn" id="m-diag-btn" title="공공데이터 API 실시간 진단" aria-label="데이터 진단">
+            <svg class="diag-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </button>
+          <button type="button" class="m-icon-btn m-theme-btn" id="m-theme-toggle-btn" title="다크 / 라이트 모드 전환" aria-label="테마 전환">
+            <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- API 상태 경고 배너 (모바일용, 초기 숨김) -->
+      <button type="button" class="m-api-status-banner" id="m-api-status-badge" style="display: none;"></button>
+    </header>
+
+    <!-- 8개 지역 가로 스크롤 칩 -->
+    <nav class="m-loc-chips" id="m-loc-chips" aria-label="지역 선택"></nav>
+
+    <!-- 선택 지역 메인 콘텐츠 + 8개 지역 요약 비교 -->
+    <main class="m-main" id="m-main-content">
+      <div class="m-loading-card">
+        <div class="loading-spinner"></div>
+        <span>데이터를 불러오는 중...</span>
+      </div>
+    </main>
+
+    <!-- 모바일 전용 하단 액션 & 푸터 -->
+    <footer class="m-footer">
+      <div class="m-footer-actions">
+        <button type="button" class="m-footer-btn m-pc-view-btn" id="switch-pc-view-btn">
+          <span>🖥️ PC 버전으로 보기</span>
+        </button>
+        <button type="button" class="m-footer-btn m-readme-link-btn" id="m-readme-btn">
+          <span>📖 프로젝트 안내</span>
+        </button>
+      </div>
+      <p>데이터 출처: 기상청 · 에어코리아 &nbsp;|&nbsp; 2시간 간격 자동 갱신</p>
+      <p class="copyright">Copyright © Maj.cjh All rights reserved.</p>
+    </footer>
+  </div>
+
   <div class="container">
     <!-- 헤더 -->
     <header class="header" id="header">

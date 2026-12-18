@@ -25,6 +25,8 @@
   const POLL_TIMEOUT_MS = 5 * 60 * 1000; // 5분 후 감지 중단
 
   const LOCATION_ORDER = ['양평', '경산', '사천', '함안', '성주', '세종', '계룡', '임실'];
+  const STORAGE_MOBILE_LOC = 'weather_mobile_selected_loc';
+  const STORAGE_VIEW_MODE = 'weather_view_mode';
 
   /* ======== DOM ======== */
   const $body = document.getElementById('weather-body');
@@ -36,8 +38,24 @@
   const $toast = document.getElementById('toast');
   const $themeBtn = document.getElementById('theme-toggle-btn');
 
+  /* ======== 모바일 전용 DOM ======== */
+  const $mMainTitle = document.getElementById('m-main-title');
+  const $mTime = document.getElementById('m-time-display');
+  const $mRefreshStatus = document.getElementById('m-refresh-status');
+  const $mApiBadge = document.getElementById('m-api-status-badge');
+  const $mRefreshBtn = document.getElementById('m-refresh-btn');
+  const $mDiagBtn = document.getElementById('m-diag-btn');
+  const $mThemeBtn = document.getElementById('m-theme-toggle-btn');
+  const $mLocChips = document.getElementById('m-loc-chips');
+  const $mMainContent = document.getElementById('m-main-content');
+  const $mReadmeBtn = document.getElementById('m-readme-btn');
+  const $switchPcViewBtn = document.getElementById('switch-pc-view-btn');
+  const $returnMobileViewBtn = document.getElementById('return-mobile-view-btn');
+
   /* ======== 상태 변수 ======== */
   const COOL_DOWN_MS = 30 * 60 * 1000; // 30분 쿨다운
+  let latestWeatherData = null;
+  let selectedMobileLoc = '';
   let currentUpdatedAt = '';
   let lastUpdatedAtTimestamp = 0;
   let currentApiStatus = null;
@@ -64,6 +82,16 @@
       $btn.setAttribute('title', isDeployWaiting 
         ? '수집이 완료되었습니다. 최신 데이터 반영 중입니다 (약 10~20초 소요)' 
         : 'GitHub Actions 갱신 진행 중입니다 (약 2~3분 소요)');
+      if ($mRefreshBtn) {
+        $mRefreshBtn.disabled = true;
+        $mRefreshBtn.classList.add('loading');
+        $mRefreshBtn.classList.remove('cooldown');
+      }
+      if ($mRefreshStatus) {
+        $mRefreshStatus.style.display = 'inline';
+        $mRefreshStatus.className = 'm-refresh-status polling';
+        $mRefreshStatus.textContent = isDeployWaiting ? '반영 중...' : '갱신 중...';
+      }
       return;
     }
 
@@ -88,12 +116,31 @@
       $btn.classList.add('cooldown');
       if ($btnText) $btnText.textContent = `${remainingMin}분 후 가능`;
       $btn.setAttribute('title', `최신 데이터 유지 중 (30분 쿨타임). ${hours}:${mins} 이후 갱신 가능`);
+      if ($mRefreshBtn) {
+        $mRefreshBtn.disabled = true;
+        $mRefreshBtn.classList.remove('loading');
+        $mRefreshBtn.classList.add('cooldown');
+        $mRefreshBtn.setAttribute('title', `${hours}:${mins} 이후 갱신 가능`);
+      }
+      if ($mRefreshStatus) {
+        $mRefreshStatus.style.display = 'inline';
+        $mRefreshStatus.className = 'm-refresh-status';
+        $mRefreshStatus.textContent = `${remainingMin}분 후 갱신`;
+      }
     } else {
       // 3. 정상 상태 (갱신 가능)
       $btn.disabled = false;
       $btn.classList.remove('loading', 'cooldown');
       if ($btnText) $btnText.textContent = '지금 갱신';
       $btn.setAttribute('title', '지금 데이터 갱신 요청 (약 2~3분 소요)');
+      if ($mRefreshBtn) {
+        $mRefreshBtn.disabled = false;
+        $mRefreshBtn.classList.remove('loading', 'cooldown');
+        $mRefreshBtn.setAttribute('title', '지금 데이터 갱신 요청 (약 2~3분 소요)');
+      }
+      if ($mRefreshStatus) {
+        $mRefreshStatus.style.display = 'none';
+      }
     }
   }
 
@@ -106,18 +153,59 @@
   function setTheme(theme) {
     if (theme === 'light') {
       document.documentElement.setAttribute('data-theme', 'light');
-      $themeBtn.setAttribute('title', '다크 모드로 전환');
+      if ($themeBtn) $themeBtn.setAttribute('title', '다크 모드로 전환');
+      if ($mThemeBtn) $mThemeBtn.setAttribute('title', '다크 모드로 전환');
     } else {
       document.documentElement.removeAttribute('data-theme');
-      $themeBtn.setAttribute('title', '라이트 모드로 전환');
+      if ($themeBtn) $themeBtn.setAttribute('title', '라이트 모드로 전환');
+      if ($mThemeBtn) $mThemeBtn.setAttribute('title', '라이트 모드로 전환');
     }
     localStorage.setItem('theme', theme);
   }
 
-  $themeBtn.addEventListener('click', function () {
+  function toggleTheme() {
     const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
     setTheme(currentTheme === 'light' ? 'dark' : 'light');
-  });
+  }
+
+  if ($themeBtn) $themeBtn.addEventListener('click', toggleTheme);
+  if ($mThemeBtn) $mThemeBtn.addEventListener('click', toggleTheme);
+
+  /* ======== 모바일 / PC 보기 모드 전환 (모바일 화면 전용) ======== */
+  function initViewMode() {
+    try {
+      const savedMode = localStorage.getItem(STORAGE_VIEW_MODE);
+      if (savedMode === 'pc') {
+        document.documentElement.classList.add('force-pc-view');
+      } else {
+        document.documentElement.classList.remove('force-pc-view');
+      }
+    } catch (e) {}
+  }
+
+  function setViewMode(mode) {
+    if (mode === 'pc') {
+      document.documentElement.classList.add('force-pc-view');
+      try { localStorage.setItem(STORAGE_VIEW_MODE, 'pc'); } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else {
+      document.documentElement.classList.remove('force-pc-view');
+      try { localStorage.setItem(STORAGE_VIEW_MODE, 'mobile'); } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      scrollActiveChipIntoView('auto');
+    }
+  }
+
+  if ($switchPcViewBtn) {
+    $switchPcViewBtn.addEventListener('click', function () {
+      setViewMode('pc');
+    });
+  }
+  if ($returnMobileViewBtn) {
+    $returnMobileViewBtn.addEventListener('click', function () {
+      setViewMode('mobile');
+    });
+  }
 
   /* ======== 유틸 ======== */
   function dustBadgeClass(grade) {
@@ -409,19 +497,348 @@
     $body.innerHTML = html;
   }
 
+  /* ======== 모바일 A안 대시보드 렌더링 ======== */
+  function resolveInitialMobileLoc(data) {
+    const order = data.location_order || LOCATION_ORDER;
+    const locs = data.locations || {};
+    if (selectedMobileLoc && locs[selectedMobileLoc]) {
+      return selectedMobileLoc;
+    }
+    try {
+      const saved = localStorage.getItem(STORAGE_MOBILE_LOC);
+      if (saved && locs[saved]) {
+        selectedMobileLoc = saved;
+        return saved;
+      }
+    } catch (e) {}
+    selectedMobileLoc = order.find(function (name) { return !!locs[name]; }) || order[0] || LOCATION_ORDER[0];
+    return selectedMobileLoc;
+  }
+
+  function scrollActiveChipIntoView(behavior) {
+    if (!$mLocChips) return;
+    const activeChip = $mLocChips.querySelector('.m-loc-chip.active');
+    if (activeChip && typeof activeChip.scrollIntoView === 'function') {
+      activeChip.scrollIntoView({ behavior: behavior || 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
+  function selectMobileLoc(locName, scrollTop) {
+    if (!latestWeatherData || !latestWeatherData.locations || !latestWeatherData.locations[locName]) return;
+    selectedMobileLoc = locName;
+    try {
+      localStorage.setItem(STORAGE_MOBILE_LOC, locName);
+    } catch (e) {}
+    renderMobileDashboard(latestWeatherData, { chipScrollBehavior: 'smooth' });
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function renderMobileDustVal(grade, val) {
+    if (val === '-' || val == null) {
+      return '<span class="dust-na-badge">점검중</span>';
+    }
+    const cls = dustBadgeClass(grade);
+    const label = (grade && grade !== '-') ? `${escHtml(grade)} ${escHtml(String(val))}` : `${escHtml(String(val))}`;
+    return `<span class="dust-badge ${cls}">${label}</span>`;
+  }
+
+  function renderMobileRainAcc(loc) {
+    const v = loc.rain_accumulated;
+    if (!v || v === 0) {
+      return '<div class="m-rain-acc">누적: 0mm</div>';
+    }
+    const badge = PRECIP_BADGE[loc.rain_accumulated_type] || '';
+    const sub = badge ? ' <span class="precip-sub">(녹은 물)</span>' : '';
+    return `<div class="m-rain-acc has-rain">누적: ${badge ? badge + ' ' : ''}${escHtml(String(v))}mm${sub}</div>`;
+  }
+
+  function renderMobileRainFcst(loc) {
+    const rf = loc.rain_forecast;
+    if (!rf || rf.length === 0) {
+      return '<div class="m-rain-fcst-list"><span>예상: 강수 예보 없음</span></div>';
+    }
+    const items = rf.map(function (item) {
+      const badge = PRECIP_BADGE[item.ptype] || '';
+      const parts = [escHtml(item.time_range)];
+      if (badge) parts.push(badge);
+      if (item.snow_text) parts.push(`<span class="snow-value">적설 ${escHtml(item.snow_text)}</span>`);
+      if (item.amount > 0) parts.push(`<strong style="color:var(--accent);">${escHtml(String(item.amount))}mm</strong>`);
+      return `<div>${parts.join(' · ')}</div>`;
+    }).join('');
+    return `<div class="m-rain-fcst-list">${items}</div>`;
+  }
+
+  function renderMobileDashboard(data, options) {
+    if (!$mLocChips || !$mMainContent || !data || !data.locations) return;
+
+    const locs = data.locations;
+    const order = data.location_order || LOCATION_ORDER;
+    const activeLocName = resolveInitialMobileLoc(data);
+    const loc = locs[activeLocName];
+    if (!loc) return;
+
+    // 1. 8개 지역 칩 렌더링
+    const chipsHtml = order.map(function (name) {
+      const item = locs[name];
+      if (!item) return '';
+      const isActive = name === activeLocName;
+      const ov1 = item.overview_1 || item.overview || '-';
+      const emoji = getWeatherEmoji(ov1);
+      const curTemp = (item.temperature && item.temperature.current && item.temperature.current !== '-')
+        ? item.temperature.current + '°'
+        : (item.temperature && item.temperature.max && item.temperature.max !== '-' ? item.temperature.max + '°' : '');
+      const hasAlert = item.alerts && item.alerts.length > 0;
+      return `
+        <button type="button" class="m-loc-chip${isActive ? ' active' : ''}" data-m-loc="${escHtml(name)}" aria-pressed="${isActive ? 'true' : 'false'}">
+          <span>${emoji}</span>
+          <span>${escHtml(name)}</span>
+          ${curTemp ? `<span class="m-chip-temp">${escHtml(curTemp)}</span>` : ''}
+          ${hasAlert ? '<span class="m-chip-alert-dot" aria-label="기상특보 발효"></span>' : ''}
+        </button>
+      `;
+    }).join('');
+    $mLocChips.innerHTML = chipsHtml;
+
+    // 2. 선택 지역 히어로 카드 데이터 준비
+    const ov1 = loc.overview_1 || loc.overview || '-';
+    const ov2 = loc.overview_2 || loc.overview || '-';
+    const ovLabels = loc.overview_labels || (loc.overview_slot === 'PM' ? ['금일 오후', '다음날 오전'] : ['금일 오전', '금일 오후']);
+    const heroEmoji = getWeatherEmoji(ov1) || '🌤️';
+    const tempCur = loc.temperature ? loc.temperature.current : '-';
+    const tempMin = loc.temperature ? loc.temperature.min : '-';
+    const tempMax = loc.temperature ? loc.temperature.max : '-';
+    const tempFeels = loc.temperature ? loc.temperature.feels_like : '-';
+    const summaryText = loc.forecast_summary || `${activeLocName} 기상 정보입니다.`;
+
+    const hasCurTemp = tempCur && tempCur !== '-';
+    const tempRangeHtml = (tempMin !== '-' || tempMax !== '-')
+      ? `<span class="m-hero-temp-range"><span class="m-temp-min">최저 ${escHtml(String(tempMin))}°</span><span class="m-temp-slash">/</span><span class="m-temp-max">최고 ${escHtml(String(tempMax))}°</span></span>`
+      : '';
+    const feelsHtml = (tempFeels && tempFeels !== '-')
+      ? `<div class="m-hero-feels">현재 체감 <span class="m-feels-num">${escHtml(String(tempFeels))}℃</span> ${TEMP_INFO_ICON}</div>`
+      : '';
+    const ypWeeklyBtnHtml = (activeLocName === '양평')
+      ? `<button type="button" class="m-yp-weekly-btn" data-m-act="yp-weekly">📅 양평 주간 기상예보 보기 (7일) <span>→</span></button>`
+      : '';
+
+    // 3. 기상특보 섹션
+    const hasAlerts = loc.alerts && loc.alerts.length > 0;
+    const alertSectionHtml = hasAlerts
+      ? `
+        <section class="m-alert-card" aria-label="기상특보">
+          <div class="m-alert-card-title">⚠️ 발효 · 예정 기상특보 (탭하여 발표 기준 확인)</div>
+          <div class="m-alert-tags-wrap">${renderAlerts(loc)}</div>
+        </section>
+      `
+      : '';
+
+    // 4. 풍향/풍속
+    const windDir = (loc.wind && loc.wind.direction && loc.wind.direction !== '-') ? loc.wind.direction : '-';
+    const windSpeed = (loc.wind && loc.wind.speed && loc.wind.speed !== '-') ? loc.wind.speed : '-';
+    const windDeg = WIND_ARROW_MAP[windDir];
+    const windArrowHtml = (windDeg !== undefined)
+      ? `<span class="wind-arrow" style="display:inline-block;transform:rotate(${windDeg}deg)">↑</span>`
+      : '';
+
+    // 5. 미세먼지 백업 관측소 안내
+    const dustFallbackHtml = (loc.dust && loc.dust.is_fallback && loc.dust.station_used)
+      ? `<div class="m-fallback-note">※ 인근 관측소(${escHtml(loc.dust.station_used)}) 측정</div>`
+      : '';
+
+    // 6. 8개 지역 한눈에 비교 리스트
+    const compareRowsHtml = order.map(function (name) {
+      const item = locs[name];
+      if (!item) return '';
+      const isActive = name === activeLocName;
+      const itemOv = item.overview_1 || item.overview || '-';
+      const itemEmoji = getWeatherEmoji(itemOv);
+      const itemMin = item.temperature ? item.temperature.min : '-';
+      const itemMax = item.temperature ? item.temperature.max : '-';
+      const itemHasAlert = item.alerts && item.alerts.length > 0;
+      const dustGrade = (item.dust && item.dust.pm25_grade && item.dust.pm25_grade !== '-')
+        ? item.dust.pm25_grade
+        : (item.dust && item.dust.pm10_grade && item.dust.pm10_grade !== '-' ? item.dust.pm10_grade : '-');
+      const dustHtml = dustGrade !== '-'
+        ? `<span class="dust-badge ${dustBadgeClass(dustGrade)}">${escHtml(dustGrade)}</span>`
+        : '<span class="dust-na-badge">-</span>';
+
+      return `
+        <button type="button" class="m-compare-row${isActive ? ' active' : ''}" data-m-compare-loc="${escHtml(name)}">
+          <span class="m-compare-loc">
+            <span>${escHtml(name)}</span>
+            ${itemHasAlert ? '<span class="m-compare-alert-dot" aria-label="특보"></span>' : ''}
+          </span>
+          <span class="m-compare-ov"><span>${itemEmoji}</span><span>${escHtml(itemOv)}</span></span>
+          <span class="m-compare-temp">
+            <span class="m-temp-min">${escHtml(String(itemMin))}°</span><span class="m-temp-slash">/</span><span class="m-temp-max">${escHtml(String(itemMax))}°</span>
+          </span>
+          <span class="m-compare-dust">${dustHtml}</span>
+        </button>
+      `;
+    }).join('');
+
+    const noAlertStripHtml = !hasAlerts
+      ? `
+        <div class="m-no-alert-strip">
+          <span>⚠️ 기상특보</span>
+          <span class="m-no-alert-badge">발효 중인 특보 없음</span>
+        </div>
+      `
+      : '';
+
+    $mMainContent.innerHTML = `
+      <section class="m-hero-card" id="m-hero-card" aria-label="${escHtml(activeLocName)} 현재 기상 요약">
+        <div class="m-hero-top">
+          <div>
+            <div class="m-hero-loc-row">
+              <h2 class="m-hero-loc-name">${escHtml(activeLocName)}</h2>
+              <span class="m-hero-overview-pill">${escHtml(ov1)}</span>
+            </div>
+            <div class="m-hero-temp-row">
+              ${hasCurTemp ? `<span class="m-hero-temp-current">${escHtml(String(tempCur))}℃</span>` : ''}
+              ${tempRangeHtml}
+            </div>
+            ${feelsHtml}
+          </div>
+          <div class="m-hero-emoji" aria-hidden="true">${heroEmoji}</div>
+        </div>
+        <div class="m-summary-box">${escHtml(summaryText)}</div>
+        ${ypWeeklyBtnHtml}
+      </section>
+
+      ${alertSectionHtml}
+
+      <section class="m-metrics-grid" aria-label="상세 기상 지표">
+        <div class="m-metric-card">
+          <div class="m-metric-head">
+            <span class="m-metric-label">🌤️ 시간대별 개황</span>
+          </div>
+          <div class="m-kv-list">
+            <div class="m-kv-row">
+              <span class="m-kv-key">${escHtml(ovLabels[0])}</span>
+              <span class="m-kv-val">${getWeatherEmoji(ov1)} ${escHtml(ov1)}</span>
+            </div>
+            <div class="m-kv-row">
+              <span class="m-kv-key">${escHtml(ovLabels[1])}</span>
+              <span class="m-kv-val">${getWeatherEmoji(ov2)} ${escHtml(ov2)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-metric-card">
+          <div class="m-metric-head">
+            <span class="m-metric-label">😷 미세먼지</span>
+            ${DUST_INFO_ICON}
+          </div>
+          <div class="m-kv-list">
+            <div class="m-kv-row">
+              <span class="m-kv-key">미세</span>
+              <span>${renderMobileDustVal(loc.dust && loc.dust.pm10_grade, loc.dust && loc.dust.pm10)}</span>
+            </div>
+            <div class="m-kv-row">
+              <span class="m-kv-key">초미세</span>
+              <span>${renderMobileDustVal(loc.dust && loc.dust.pm25_grade, loc.dust && loc.dust.pm25)}</span>
+            </div>
+          </div>
+          ${dustFallbackHtml}
+        </div>
+
+        <div class="m-metric-card">
+          <div class="m-metric-head">
+            <span class="m-metric-label">💨 풍향 / 풍속</span>
+          </div>
+          <div class="m-wind-main">${windArrowHtml}<span>${escHtml(windDir)}</span></div>
+          <div class="m-wind-sub">${escHtml(windSpeed)}</div>
+        </div>
+
+        <div class="m-metric-card">
+          <div class="m-metric-head">
+            <span class="m-metric-label">☔ 강수량</span>
+          </div>
+          ${renderMobileRainAcc(loc)}
+          ${renderMobileRainFcst(loc)}
+        </div>
+      </section>
+
+      ${noAlertStripHtml}
+
+      <section class="m-compare-card" aria-label="8개 지역 한눈에 비교">
+        <div class="m-compare-head">
+          <span class="m-compare-title">📍 8개 지역 한눈에 비교</span>
+          <button type="button" class="m-compare-pc-pill" data-m-act="pc-view">🖥️ PC 표</button>
+        </div>
+        <div class="m-compare-list">${compareRowsHtml}</div>
+      </section>
+    `;
+
+    scrollActiveChipIntoView(options && options.chipScrollBehavior ? options.chipScrollBehavior : 'auto');
+  }
+
+  // 모바일 칩 / 메인 영역 이벤트 위임
+  if ($mLocChips) {
+    $mLocChips.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-m-loc]');
+      if (!btn) return;
+      selectMobileLoc(btn.getAttribute('data-m-loc'), false);
+    });
+  }
+
+  if ($mMainContent) {
+    $mMainContent.addEventListener('click', function (e) {
+      const compareBtn = e.target.closest('[data-m-compare-loc]');
+      if (compareBtn) {
+        selectMobileLoc(compareBtn.getAttribute('data-m-compare-loc'), true);
+        return;
+      }
+      const actBtn = e.target.closest('[data-m-act]');
+      if (!actBtn) return;
+      const act = actBtn.getAttribute('data-m-act');
+      if (act === 'yp-weekly') openYpWeeklyModal();
+      else if (act === 'pc-view') setViewMode('pc');
+    });
+
+    // 히어로 카드 좌우 스와이프로 인접 지역 이동
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeTracking = false;
+    $mMainContent.addEventListener('touchstart', function (e) {
+      if (!e.target.closest('#m-hero-card') || e.touches.length !== 1) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      swipeTracking = true;
+    }, { passive: true });
+    $mMainContent.addEventListener('touchend', function (e) {
+      if (!swipeTracking || !latestWeatherData || !e.changedTouches || e.changedTouches.length !== 1) return;
+      swipeTracking = false;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const order = latestWeatherData.location_order || LOCATION_ORDER;
+      const idx = order.indexOf(selectedMobileLoc);
+      if (idx === -1) return;
+      const nextIdx = dx < 0 ? (idx + 1) % order.length : (idx - 1 + order.length) % order.length;
+      selectMobileLoc(order[nextIdx], false);
+    }, { passive: true });
+  }
+
   /* ======== 메타 업데이트 및 API 장애 배지 감지 ======== */
   function updateMeta(data) {
-    if (data.date_display && data.day_of_week && $mainTitle) {
-      $mainTitle.textContent = data.date_display + '.(' + data.day_of_week + ') 기상예보';
+    if (data.date_display && data.day_of_week) {
+      const titleText = data.date_display + '.(' + data.day_of_week + ') 기상예보';
+      if ($mainTitle) $mainTitle.textContent = titleText;
+      if ($mMainTitle) $mMainTitle.textContent = titleText;
     }
-    if (data.time_display && $time) {
-      $time.textContent = data.time_display + ' 기준';
+    if (data.time_display) {
+      const timeText = data.time_display + ' 기준';
+      if ($time) $time.textContent = timeText;
+      if ($mTime) $mTime.textContent = timeText;
     }
 
     currentApiStatus = data.api_status || null;
-    if ($apiBadge) {
+    if ($apiBadge || $mApiBadge) {
       if (currentApiStatus && currentApiStatus.code && currentApiStatus.code !== 'OK') {
-        $apiBadge.style.display = 'inline-flex';
         // 실패한 서비스가 에어코리아인데 '기상청'이라고 표기하던 문제 수정
         const failedSvc = currentApiStatus.failed_services || [];
         const svcLabel = failedSvc.length === 0
@@ -429,15 +846,22 @@
           : (failedSvc.length === 1
               ? failedSvc[0]
               : failedSvc[0] + ' 외 ' + (failedSvc.length - 1) + '건');
-        if (currentApiStatus.code === 'ERROR') {
-          $apiBadge.classList.add('error');
-          $apiBadge.textContent = '🚨 ' + svcLabel + ' 장애 발생';
-        } else {
-          $apiBadge.classList.remove('error');
-          $apiBadge.textContent = '⚠️ ' + svcLabel + ' 응답 지연';
+        const isErr = currentApiStatus.code === 'ERROR';
+        const badgeText = isErr ? ('🚨 ' + svcLabel + ' 장애 발생') : ('⚠️ ' + svcLabel + ' 응답 지연');
+
+        if ($apiBadge) {
+          $apiBadge.style.display = 'inline-flex';
+          $apiBadge.classList.toggle('error', isErr);
+          $apiBadge.textContent = badgeText;
+        }
+        if ($mApiBadge) {
+          $mApiBadge.style.display = 'flex';
+          $mApiBadge.classList.toggle('error', isErr);
+          $mApiBadge.innerHTML = '<span>' + escHtml(badgeText) + '</span><span>상세 ›</span>';
         }
       } else {
-        $apiBadge.style.display = 'none';
+        if ($apiBadge) $apiBadge.style.display = 'none';
+        if ($mApiBadge) $mApiBadge.style.display = 'none';
       }
     }
   }
@@ -470,10 +894,14 @@
         if (!data || !data.locations || Object.keys(data.locations).length === 0) {
           if (!currentUpdatedAt) {
             $body.innerHTML = '<tr><td colspan="10" class="loading-cell">아직 수집된 데이터가 없습니다. 잠시 후 다시 시도해 주세요.</td></tr>';
+            if ($mMainContent) {
+              $mMainContent.innerHTML = '<div class="m-loading-card">아직 수집된 데이터가 없습니다. 잠시 후 다시 시도해 주세요.</div>';
+            }
           }
           return null;
         }
 
+        latestWeatherData = data;
         currentUpdatedAt = data.updated_at || '';
         if (currentUpdatedAt) {
           const parsed = new Date(currentUpdatedAt).getTime();
@@ -483,6 +911,7 @@
         updateMeta(data);
         renderTable(data);
         updateHeaderTooltips(data);
+        renderMobileDashboard(data);
         updateButtonState();
 
         if (onSuccess) onSuccess(data);
@@ -492,6 +921,9 @@
         console.error('데이터 로드 실패:', err);
         if (!currentUpdatedAt) {
           $body.innerHTML = '<tr><td colspan="10" class="error-cell">⚠️ 데이터를 불러올 수 없습니다.</td></tr>';
+          if ($mMainContent) {
+            $mMainContent.innerHTML = '<div class="m-loading-card error-cell">⚠️ 데이터를 불러올 수 없습니다.</div>';
+          }
         }
         return null;
       });
@@ -841,12 +1273,16 @@
     document.body.style.overflow = '';
   }
 
+  function openReadmeModal() {
+    readmeLoaded = false;
+    const titleEl = document.getElementById('modal-title-text');
+    if (titleEl) titleEl.textContent = '📖 프로젝트 안내 (README)';
+    openModal();
+  }
+
   if ($readmeBtn && $readmeModal) {
-    $readmeBtn.addEventListener('click', function () {
-      readmeLoaded = false;
-      document.getElementById('modal-title-text').textContent = '📖 프로젝트 안내 (README)';
-      openModal();
-    });
+    $readmeBtn.addEventListener('click', openReadmeModal);
+    if ($mReadmeBtn) $mReadmeBtn.addEventListener('click', openReadmeModal);
     if ($modalCloseBtn) $modalCloseBtn.addEventListener('click', closeModal);
     $readmeModal.addEventListener('click', function (e) {
       if (e.target === $readmeModal) closeModal();
@@ -883,6 +1319,7 @@
   function runDiagnosis() {
     if (!$diagModalBody) return;
     if ($diagBtn) $diagBtn.classList.add('loading');
+    if ($mDiagBtn) $mDiagBtn.classList.add('loading');
 
     $diagModalBody.innerHTML = `
       <div class="loading-cell">
@@ -895,6 +1332,7 @@
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if ($diagBtn) $diagBtn.classList.remove('loading');
+        if ($mDiagBtn) $mDiagBtn.classList.remove('loading');
         if (!data || !data.results) {
           $diagModalBody.innerHTML = '<p style="text-align:center; padding:1rem; color:var(--text-muted);">진단 데이터 응답 형식이 올바르지 않습니다.</p>';
           return;
@@ -926,6 +1364,7 @@
       })
       .catch(function (err) {
         if ($diagBtn) $diagBtn.classList.remove('loading');
+        if ($mDiagBtn) $mDiagBtn.classList.remove('loading');
         $diagModalBody.innerHTML = `
           <div style="text-align:center; padding:1.5rem 1rem;">
             <p style="color:#ef4444; font-weight:600; margin-bottom:0.5rem;">⚠️ API 진단 호출에 실패했습니다.</p>
@@ -937,6 +1376,7 @@
 
   if ($diagBtn && $diagModal) {
     $diagBtn.addEventListener('click', openDiagModal);
+    if ($mDiagBtn) $mDiagBtn.addEventListener('click', openDiagModal);
     if ($diagModalCloseBtn) $diagModalCloseBtn.addEventListener('click', closeDiagModal);
     $diagModal.addEventListener('click', function (e) {
       if (e.target === $diagModal) closeDiagModal();
@@ -1058,6 +1498,41 @@
               </tbody>
             </table>
           </div>
+          <div class="yp-weekly-mobile-list">
+        `;
+
+        forecast.forEach(function (item, idx) {
+          const hasOv = item.overview && item.overview !== '-';
+          const emoji = hasOv ? getOverviewEmoji(item.overview) : '';
+          const ovText = hasOv ? escHtml(item.overview) : '-';
+          const w = item.wind || {};
+          const windText = (w.direction && w.direction !== '-')
+            ? escHtml(w.direction) + ' ' + escHtml(w.speed || '')
+            : '바람 정보 없음';
+          html += `
+            <div class="yp-mobile-day-card${idx === 0 ? ' today' : ''}">
+              <div class="yp-mobile-date-col">
+                <div class="yp-mobile-date">${escHtml(item.date_display || '')}</div>
+                <div class="yp-mobile-label">${escHtml(item.label || '')}</div>
+              </div>
+              <div class="yp-mobile-ov-col">
+                ${emoji ? `<span>${emoji}</span>` : ''}
+                <span>${ovText}</span>
+              </div>
+              <div class="yp-mobile-right-col">
+                <div class="yp-mobile-temps">
+                  <span class="m-temp-min">${ypTemp(item.temperature && item.temperature.min)}</span>
+                  <span class="m-temp-slash">/</span>
+                  <span class="m-temp-max">${ypTemp(item.temperature && item.temperature.max)}</span>
+                </div>
+                <div class="yp-mobile-wind">${windText}</div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `
+          </div>
         `;
         $ypWeeklyModalBody.innerHTML = html;
       })
@@ -1095,7 +1570,9 @@
 
   /* ======== 초기화 ======== */
   initTheme();
-  $btn.addEventListener('click', handleRefresh);
+  initViewMode();
+  if ($btn) $btn.addEventListener('click', handleRefresh);
+  if ($mRefreshBtn) $mRefreshBtn.addEventListener('click', handleRefresh);
   loadData(function () {
     // 새로고침(F5) 시 3분 이내 요청 이력이 있다면 갱신 중 상태 및 폴링 감지 자동 복원
     const savedRefreshTime = localStorage.getItem('weather_refresh_started_at');
@@ -1117,39 +1594,40 @@
   setInterval(updateButtonState, 1000);
 
   /* ======== API 상태 경고 배지 클릭 → 상세 안내 팝업 ======== */
-  if ($apiBadge) {
-    $apiBadge.addEventListener('click', function () {
-      if (!currentApiStatus) return;
-      const msg = currentApiStatus.message || '공공데이터포털 API 수집 중 일부 오류가 발생했습니다.';
-      const failed = currentApiStatus.failed_services || [];
-      const failedListHtml = failed.length > 0
-        ? '<ul style="margin-top:0.4rem;padding-left:1.2rem;color:var(--text-primary);font-size:0.88rem;">' + failed.map(function(s) { return '<li style="margin-bottom:0.2rem;">' + escHtml(s) + '</li>'; }).join('') + '</ul>'
-        : '<p style="font-size:0.88rem;color:var(--text-secondary);">일부 외부 기상 API 수집 응답 지연</p>';
+  function openApiStatusModal() {
+    if (!currentApiStatus) return;
+    const msg = currentApiStatus.message || '공공데이터포털 API 수집 중 일부 오류가 발생했습니다.';
+    const failed = currentApiStatus.failed_services || [];
+    const failedListHtml = failed.length > 0
+      ? '<ul style="margin-top:0.4rem;padding-left:1.2rem;color:var(--text-primary);font-size:0.88rem;">' + failed.map(function(s) { return '<li style="margin-bottom:0.2rem;">' + escHtml(s) + '</li>'; }).join('') + '</ul>'
+      : '<p style="font-size:0.88rem;color:var(--text-secondary);">일부 외부 기상 API 수집 응답 지연</p>';
 
-      const popupHtml = '<div class="alert-popup-content">'
-        + '<h3>⚠️ 공공데이터포털 API 상태 안내</h3>'
-        + '<div class="alert-criteria-item active">'
-        + '<strong class="alert-warn-label">' + escHtml(currentApiStatus.code || 'WARNING') + '</strong>'
-        + '<p style="margin-top:0.5rem;font-size:0.92rem;line-height:1.5;">' + escHtml(msg) + '</p>'
-        + '</div>'
-        + '<div style="margin-top:1rem;background:rgba(0,0,0,0.03);padding:0.8rem;border-radius:8px;">'
-        + '<h4 style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.3rem;">🚨 응답 지연/오류 서비스:</h4>'
-        + failedListHtml
-        + '</div>'
-        + '<p style="margin-top:1rem;font-size:0.8rem;color:var(--text-dim);line-height:1.4;">'
-        + (currentApiStatus.code === 'ERROR'
-            ? '💡 대시보드는 이전에 성공적으로 수집된 최신 관측 데이터를 안전하게 지속 표출하고 있습니다. 공공데이터포털 서버가 정상화되면 다음 주기에 자동으로 최신화됩니다.'
-            : '💡 해당 항목만 수집이 지연되었으며, 나머지 관측 데이터는 이번 주기에 정상 수집되었습니다. 다음 주기에 자동으로 재시도됩니다.')
-        + '</p>'
-        + '</div>';
+    const popupHtml = '<div class="alert-popup-content">'
+      + '<h3>⚠️ 공공데이터포털 API 상태 안내</h3>'
+      + '<div class="alert-criteria-item active">'
+      + '<strong class="alert-warn-label">' + escHtml(currentApiStatus.code || 'WARNING') + '</strong>'
+      + '<p style="margin-top:0.5rem;font-size:0.92rem;line-height:1.5;">' + escHtml(msg) + '</p>'
+      + '</div>'
+      + '<div style="margin-top:1rem;background:rgba(0,0,0,0.03);padding:0.8rem;border-radius:8px;">'
+      + '<h4 style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:0.3rem;">🚨 응답 지연/오류 서비스:</h4>'
+      + failedListHtml
+      + '</div>'
+      + '<p style="margin-top:1rem;font-size:0.8rem;color:var(--text-dim);line-height:1.4;">'
+      + (currentApiStatus.code === 'ERROR'
+          ? '💡 대시보드는 이전에 성공적으로 수집된 최신 관측 데이터를 안전하게 지속 표출하고 있습니다. 공공데이터포털 서버가 정상화되면 다음 주기에 자동으로 최신화됩니다.'
+          : '💡 해당 항목만 수집이 지연되었으며, 나머지 관측 데이터는 이번 주기에 정상 수집되었습니다. 다음 주기에 자동으로 재시도됩니다.')
+      + '</p>'
+      + '</div>';
 
-      $modalBody.innerHTML = popupHtml;
-      const titleEl = document.getElementById('modal-title-text');
-      if (titleEl) titleEl.textContent = '⚠️ 공공데이터포털 API 상태 안내';
-      readmeLoaded = false;
-      openModal(true);
-    });
+    $modalBody.innerHTML = popupHtml;
+    const titleEl = document.getElementById('modal-title-text');
+    if (titleEl) titleEl.textContent = '⚠️ 공공데이터포털 API 상태 안내';
+    readmeLoaded = false;
+    openModal(true);
   }
+
+  if ($apiBadge) $apiBadge.addEventListener('click', openApiStatusModal);
+  if ($mApiBadge) $mApiBadge.addEventListener('click', openApiStatusModal);
 
   /* ======== 기상특보 태그 클릭 → 기준 팝업 ======== */
   document.addEventListener('click', function (e) {
