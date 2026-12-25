@@ -1,48 +1,48 @@
 {
-  "updated_at": "2026-12-25T16:30:03+09:00",
-  "timestamp": "2026-12-25 16:30:03 KST",
-  "all_ok": false,
+  "updated_at": "2026-12-26T00:56:39+09:00",
+  "timestamp": "2026-12-26 00:56:39 KST",
+  "all_ok": true,
   "results": [
     {
       "name": "기상청 기상특보 API",
       "ok": true,
-      "elapsed": 1.3519843079999987,
+      "elapsed": 0.6162055669999802,
       "message": "rc=00 (NORMAL_SERVICE)"
     },
     {
       "name": "기상청 초단기실황 API",
-      "ok": false,
-      "elapsed": 10.817620044999984,
-      "message": "네트워크 오류: ConnectionError"
+      "ok": true,
+      "elapsed": 0.4907689290000121,
+      "message": "rc=00 (NORMAL_SERVICE)"
     },
     {
       "name": "기상청 초단기예보 API",
       "ok": true,
-      "elapsed": 1.0221891480000238,
+      "elapsed": 0.4556741129999864,
       "message": "rc=00 (NORMAL_SERVICE)"
     },
     {
       "name": "기상청 단기예보 API",
       "ok": true,
-      "elapsed": 1.0921312830000147,
+      "elapsed": 0.5148020280000196,
       "message": "rc=00 (NORMAL_SERVICE)"
     },
     {
       "name": "에어코리아 미세먼지 API",
       "ok": true,
-      "elapsed": 4.249250253000014,
+      "elapsed": 0.45688555600000313,
       "message": "rc=00 (NORMAL_CODE)"
     },
     {
       "name": "에어코리아 미세먼지 경보 API",
       "ok": true,
-      "elapsed": 1.0165715720000037,
+      "elapsed": 0.881919943999975,
       "message": "rc=00 (NORMAL_CODE)"
     },
     {
       "name": "기상청 API 허브 강수관측",
       "ok": true,
-      "elapsed": 1.9108444390000159,
+      "elapsed": 2.2492757969999673,
       "message": "정상 관측 수집 (rc=00)"
     }
   ]
