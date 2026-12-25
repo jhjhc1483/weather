@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-25T10:51:43+09:00",
+  "updated_at": "2026-12-25T11:44:53+09:00",
   "base_date": "20261225",
   "date_display": "12.25",
   "day_of_week": "금",
-  "time_display": "10:51",
+  "time_display": "11:44",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -12,8 +12,8 @@
   },
   "locations": {
     "양평": {
-      "overview": "흐림 / 맑음",
-      "overview_1": "흐림",
+      "overview": "맑음 / 맑음",
+      "overview_1": "맑음",
       "overview_2": "맑음",
       "overview_labels": [
         "금일 오전",
@@ -21,31 +21,38 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "66",
+        "pm10": "56",
         "pm10_grade": "보통",
-        "pm25": "51",
+        "pm25": "34",
         "pm25_grade": "나쁨",
         "is_fallback": false,
         "station_used": "양평읍",
         "primary_station": "양평읍"
       },
       "temperature": {
-        "current": "3.8",
-        "feels_like": "1.0",
+        "current": "3.9",
+        "feels_like": "0.6",
         "min": "-10.0",
-        "max": "3.8"
+        "max": "3.9"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "3.1m/s"
+        "speed": "3.9m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
       "rain_forecast": [],
-      "alerts": [],
+      "alerts": [
+        {
+          "name": "한파주의보",
+          "status": "발효중",
+          "effective_time": "",
+          "is_new": false
+        }
+      ],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "😷 초미세먼지 농도가 높아요! 마스크 착용을 권장합니다."
+      "forecast_summary": "⚠️ 한파주의보 발효 중! 안전에 유의하세요."
     },
     "경산": {
       "overview": "비 / 맑음",
@@ -57,9 +64,9 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "36",
+        "pm10": "30",
         "pm10_grade": "보통",
-        "pm25": "28",
+        "pm25": "27",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "시지동",
@@ -67,13 +74,13 @@
       },
       "temperature": {
         "current": "5.8",
-        "feels_like": "3.9",
+        "feels_like": "2.6",
         "min": "-4.0",
         "max": "7.0"
       },
       "wind": {
-        "direction": "북서풍",
-        "speed": "2.4m/s"
+        "direction": "서북서풍",
+        "speed": "4.4m/s"
       },
       "rain_accumulated": 1.0,
       "rain_accumulated_type": "비",
@@ -97,23 +104,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "16",
+        "pm10": "23",
         "pm10_grade": "좋음",
-        "pm25": "19",
+        "pm25": "21",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "사천읍",
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "5.1",
-        "feels_like": "2.3",
+        "current": "5.5",
+        "feels_like": "5.5",
         "min": "-2.0",
         "max": "8.0"
       },
       "wind": {
-        "direction": "북서풍",
-        "speed": "3.4m/s"
+        "direction": "서남서풍",
+        "speed": "0.8m/s"
       },
       "rain_accumulated": 3.0,
       "rain_accumulated_type": "비",
@@ -139,23 +146,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "23",
+        "pm10": "25",
         "pm10_grade": "좋음",
-        "pm25": "25",
+        "pm25": "20",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "가야읍",
         "primary_station": "가야읍"
       },
       "temperature": {
-        "current": "5.2",
-        "feels_like": "3.3",
+        "current": "5.5",
+        "feels_like": "1.4",
         "min": "-3.0",
         "max": "7.0"
       },
       "wind": {
-        "direction": "북서풍",
-        "speed": "2.3m/s"
+        "direction": "서북서풍",
+        "speed": "6.3m/s"
       },
       "rain_accumulated": 2.0,
       "rain_accumulated_type": "비",
@@ -181,23 +188,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "34",
+        "pm10": "24",
         "pm10_grade": "보통",
-        "pm25": "31",
+        "pm25": "19",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "성주군",
         "primary_station": "성주군"
       },
       "temperature": {
-        "current": "6.1",
-        "feels_like": "4.3",
+        "current": "6.9",
+        "feels_like": "4.7",
         "min": "-4.0",
         "max": "8.0"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "2.4m/s"
+        "speed": "3.1m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -221,23 +228,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "56",
+        "pm10": "39",
         "pm10_grade": "보통",
-        "pm25": "37",
+        "pm25": "24",
         "pm25_grade": "나쁨",
         "is_fallback": false,
         "station_used": "아름동",
         "primary_station": "아름동"
       },
       "temperature": {
-        "current": "4.1",
-        "feels_like": "1.1",
+        "current": "2.1",
+        "feels_like": "-1.8",
         "min": "-5.0",
         "max": "6.0"
       },
       "wind": {
-        "direction": "북서풍",
-        "speed": "3.4m/s"
+        "direction": "서북서풍",
+        "speed": "4.1m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -250,10 +257,17 @@
           "snow_text": "1cm 미만"
         }
       ],
-      "alerts": [],
+      "alerts": [
+        {
+          "name": "한파주의보",
+          "status": "발효중",
+          "effective_time": "",
+          "is_new": false
+        }
+      ],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "❄️ 22:00~내일 01:00 눈 예보(예상 적설 1cm 미만)! 빙판길 미끄럼에 주의하세요."
+      "forecast_summary": "⚠️ 한파주의보 발효 중! 안전에 유의하세요."
     },
     "계룡": {
       "overview": "비 / 흐림",
@@ -265,23 +279,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "56",
+        "pm10": "51",
         "pm10_grade": "나쁨",
-        "pm25": "37",
+        "pm25": "26",
         "pm25_grade": "나쁨",
         "is_fallback": false,
         "station_used": "엄사면",
         "primary_station": "엄사면"
       },
       "temperature": {
-        "current": "3.7",
-        "feels_like": "-0.0",
+        "current": "2.2",
+        "feels_like": "-1.8",
         "min": "-6.0",
         "max": "5.0"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "4.5m/s"
+        "speed": "4.4m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -307,7 +321,7 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "31",
+        "pm10": "27",
         "pm10_grade": "보통",
         "pm25": "16",
         "pm25_grade": "보통",
@@ -317,13 +331,13 @@
       },
       "temperature": {
         "current": "3.9",
-        "feels_like": "1.6",
+        "feels_like": "1.2",
         "min": "-6.0",
         "max": "4.0"
       },
       "wind": {
-        "direction": "북풍",
-        "speed": "2.5m/s"
+        "direction": "북북동풍",
+        "speed": "2.9m/s"
       },
       "rain_accumulated": 0.3,
       "rain_accumulated_type": "비",
