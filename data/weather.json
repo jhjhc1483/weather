@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-26T00:56:00+09:00",
+  "updated_at": "2026-12-26T06:29:48+09:00",
   "base_date": "20261226",
   "date_display": "12.26",
   "day_of_week": "토",
-  "time_display": "00:56",
+  "time_display": "06:29",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -21,25 +21,25 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "31",
+        "pm10": "19",
         "pm10_grade": "좋음",
-        "pm25": "16",
+        "pm25": "5",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "양평읍",
         "primary_station": "양평읍"
       },
       "temperature": {
-        "current": "-8.2",
-        "feels_like": "-12.5",
+        "current": "-10.7",
+        "feels_like": "-15.6",
         "min": "-15.0",
         "max": "-8.0"
       },
       "wind": {
-        "direction": "서풍",
-        "speed": "2.3m/s"
+        "direction": "북서풍",
+        "speed": "2.4m/s"
       },
-      "rain_accumulated": 0,
+      "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
       "rain_forecast": [],
       "alerts": [
@@ -64,23 +64,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "17",
+        "pm10": "18",
         "pm10_grade": "좋음",
-        "pm25": "11",
+        "pm25": "15",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "시지동",
         "primary_station": "시지동"
       },
       "temperature": {
-        "current": "-3.0",
-        "feels_like": "-8.0",
+        "current": "-5.9",
+        "feels_like": "-10.9",
         "min": "-10.0",
         "max": "-2.0"
       },
       "wind": {
-        "direction": "서북서풍",
-        "speed": "4.0m/s"
+        "direction": "북서풍",
+        "speed": "3.3m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -88,7 +88,7 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -3.0℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+      "forecast_summary": "🧊 현재 기온 -5.9℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     },
     "사천": {
       "overview": "맑음 / 맑음",
@@ -100,7 +100,7 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "12",
+        "pm10": "13",
         "pm10_grade": "좋음",
         "pm25": "7",
         "pm25_grade": "좋음",
@@ -109,14 +109,14 @@
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "-2.2",
-        "feels_like": "-2.2",
+        "current": "-6.6",
+        "feels_like": "-6.6",
         "min": "-7.0",
         "max": "0.0"
       },
       "wind": {
-        "direction": "북북서풍",
-        "speed": "0.9m/s"
+        "direction": "북풍",
+        "speed": "0.0m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -124,7 +124,7 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -2.2℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+      "forecast_summary": "🧊 현재 기온 -6.6℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     },
     "함안": {
       "overview": "맑음 / 맑음",
@@ -136,35 +136,35 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "9",
+        "pm10": "12",
         "pm10_grade": "좋음",
-        "pm25": "6",
+        "pm25": "8",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "가야읍",
         "primary_station": "가야읍"
       },
       "temperature": {
-        "current": "-2.1",
-        "feels_like": "-5.3",
+        "current": "-5.3",
+        "feels_like": "-9.3",
         "min": "-9.0",
         "max": "-2.0"
       },
       "wind": {
-        "direction": "서북서풍",
-        "speed": "2.3m/s"
+        "direction": "북서풍",
+        "speed": "2.5m/s"
       },
-      "rain_accumulated": 0,
+      "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
       "rain_forecast": [],
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -2.1℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+      "forecast_summary": "🧊 현재 기온 -5.3℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     },
     "성주": {
-      "overview": "흐림 / 맑음",
-      "overview_1": "흐림",
+      "overview": "맑음 / 맑음",
+      "overview_1": "맑음",
       "overview_2": "맑음",
       "overview_labels": [
         "금일 오전",
@@ -172,23 +172,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "17",
+        "pm10": "18",
         "pm10_grade": "좋음",
-        "pm25": "14",
+        "pm25": "16",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "성주군",
         "primary_station": "성주군"
       },
       "temperature": {
-        "current": "-3.8",
-        "feels_like": "-8.6",
+        "current": "-6.7",
+        "feels_like": "-9.2",
         "min": "-10.0",
         "max": "-2.0"
       },
       "wind": {
-        "direction": "북풍",
-        "speed": "3.5m/s"
+        "direction": "동북동풍",
+        "speed": "1.4m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -196,11 +196,11 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -3.8℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+      "forecast_summary": "🧊 현재 기온 -6.7℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     },
     "세종": {
-      "overview": "눈 / 맑음",
-      "overview_1": "눈",
+      "overview": "구름많음 / 맑음",
+      "overview_1": "구름많음",
       "overview_2": "맑음",
       "overview_labels": [
         "금일 오전",
@@ -208,35 +208,27 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "41",
+        "pm10": "24",
         "pm10_grade": "보통",
-        "pm25": "9",
+        "pm25": "11",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "아름동",
         "primary_station": "아름동"
       },
       "temperature": {
-        "current": "-5.6",
-        "feels_like": "-8.8",
+        "current": "-7.9",
+        "feels_like": "-12.5",
         "min": "-10.0",
         "max": "-3.0"
       },
       "wind": {
-        "direction": "서북서풍",
-        "speed": "1.9m/s"
+        "direction": "북서풍",
+        "speed": "2.6m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
-      "rain_forecast": [
-        {
-          "time_range": "00:00~01:00",
-          "amount": 0.5,
-          "ptype": "눈",
-          "snow": 2.0,
-          "snow_text": "2.0cm"
-        }
-      ],
+      "rain_forecast": [],
       "alerts": [
         {
           "name": "한파주의보",
@@ -259,37 +251,31 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "43",
-        "pm10_grade": "나쁨",
-        "pm25": "12",
-        "pm25_grade": "좋음",
+        "pm10": "57",
+        "pm10_grade": "보통",
+        "pm25": "18",
+        "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "엄사면",
         "primary_station": "엄사면"
       },
       "temperature": {
-        "current": "-5.8",
-        "feels_like": "-10.3",
+        "current": "-8.2",
+        "feels_like": "-11.5",
         "min": "-10.0",
         "max": "-4.0"
       },
       "wind": {
-        "direction": "서풍",
-        "speed": "2.8m/s"
+        "direction": "서북서풍",
+        "speed": "1.7m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
-      "rain_forecast": [
-        {
-          "time_range": "02:00~03:00",
-          "amount": 0.5,
-          "ptype": "눈"
-        }
-      ],
+      "rain_forecast": [],
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "❄️ 02:00~03:00 눈 예보(강수량 0.5mm)! 빙판길 미끄럼에 주의하세요."
+      "forecast_summary": "🧊 현재 기온 -8.2℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     },
     "임실": {
       "overview": "맑음 / 맑음",
@@ -301,23 +287,23 @@
       ],
       "overview_slot": "AM",
       "dust": {
-        "pm10": "16",
+        "pm10": "24",
         "pm10_grade": "좋음",
-        "pm25": "9",
+        "pm25": "15",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "임실읍",
         "primary_station": "임실읍"
       },
       "temperature": {
-        "current": "-4.7",
-        "feels_like": "-7.8",
+        "current": "-6.4",
+        "feels_like": "-9.4",
         "min": "-10.0",
         "max": "-4.0"
       },
       "wind": {
-        "direction": "북북동풍",
-        "speed": "1.9m/s"
+        "direction": "북풍",
+        "speed": "1.7m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -325,7 +311,7 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -4.7℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+      "forecast_summary": "🧊 현재 기온 -6.4℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     }
   },
   "location_order": [
