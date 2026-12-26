@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T17:58:44+09:00",
+  "updated_at": "2026-12-26T19:41:27+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
@@ -57,10 +57,10 @@
     {
       "label": "4일후",
       "date_display": "12.30 (수)",
-      "overview": "맑음/구름많음",
+      "overview": "-",
       "temperature": {
-        "min": "-7.0",
-        "max": "3.0"
+        "min": "-8.0",
+        "max": "0.0"
       },
       "wind": {
         "direction": "북북서풍",
@@ -70,9 +70,9 @@
     {
       "label": "5일후",
       "date_display": "12.31 (목)",
-      "overview": "흐림/맑음",
+      "overview": "흐림",
       "temperature": {
-        "min": "-6.0",
+        "min": "-4.0",
         "max": "3.0"
       },
       "wind": {
@@ -85,8 +85,8 @@
       "date_display": "01.01 (금)",
       "overview": "맑음",
       "temperature": {
-        "min": "-7.0",
-        "max": "-1.0"
+        "min": "-8.0",
+        "max": "-4.0"
       },
       "wind": {
         "direction": "-",
