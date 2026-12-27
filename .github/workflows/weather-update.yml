@@ -4,12 +4,6 @@ on:
   schedule:
     - cron: '36 */2 * * *'   # 2시간 간격 (매 2시간 36분)
   workflow_dispatch:         # 수동 트리거 (지금 갱신 버튼)
-    inputs:
-      simulate_unreachable:
-        description: '[테스트용] 연결 실패로 가정할 서버 수 (평소에는 0)'
-        type: choice
-        options: ['0', '1', '2', '3']
-        default: '0'
 
 permissions:
   contents: write
@@ -20,23 +14,14 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 3       # 최후의 안전장치 (수집 스크립트는 90초 제한으로 먼저 마무리)
-    env:
-      SERVER_NO: 1
     outputs:
       reachable: ${{ steps.net.outputs.reachable }}
     steps: &collect_steps
       - name: Check connection
         id: net
-        env:
-          SIMULATE: ${{ inputs.simulate_unreachable || '0' }}
         run: |
-          host=apis.data.go.kr
-          if [ "$SERVER_NO" -le "$SIMULATE" ]; then
-            host=192.0.2.1   # 응답하지 않는 테스트 전용 주소 (RFC 5737)
-            echo "테스트 모드: ${SERVER_NO}번째 서버를 연결 불가로 가정"
-          fi
           for i in 1 2; do
-            if timeout 5 bash -c "</dev/tcp/$host/443" 2>/dev/null; then
+            if timeout 5 bash -c '</dev/tcp/apis.data.go.kr/443' 2>/dev/null; then
               echo "reachable=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -86,8 +71,6 @@ jobs:
     if: needs.update.outputs.reachable == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    env:
-      SERVER_NO: 2
     outputs:
       reachable: ${{ steps.net.outputs.reachable }}
     steps: *collect_steps
@@ -97,8 +80,6 @@ jobs:
     if: needs.update_2nd_server.outputs.reachable == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 3
-    env:
-      SERVER_NO: 3
     outputs:
       reachable: ${{ steps.net.outputs.reachable }}
     steps: *collect_steps
