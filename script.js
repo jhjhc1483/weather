@@ -22,7 +22,7 @@
   
   const AUTO_RELOAD_MS = 5 * 60 * 1000;  // 5분 자동 백그라운드 재로드
   const POLL_INTERVAL_MS = 20000;        // 갱신 요청 후 20초 간격 감지
-  const POLL_TIMEOUT_MS = 5 * 60 * 1000; // 5분 후 감지 중단
+  const POLL_TIMEOUT_MS = 3 * 60 * 1000; // 갱신 요청 후 3분 안에 수집이 안 끝나면 실패로 안내
 
   const LOCATION_ORDER = ['양평', '경산', '사천', '함안', '성주', '세종', '계룡', '임실'];
   const STORAGE_MOBILE_LOC = 'weather_mobile_selected_loc';
@@ -81,7 +81,7 @@
       }
       $btn.setAttribute('title', isDeployWaiting 
         ? '수집이 완료되었습니다. 최신 데이터 반영 중입니다 (약 10~20초 소요)' 
-        : 'GitHub Actions 갱신 진행 중입니다 (약 2~3분 소요)');
+        : 'GitHub Actions 갱신 진행 중입니다 (약 1~3분 소요)');
       if ($mRefreshBtn) {
         $mRefreshBtn.disabled = true;
         $mRefreshBtn.classList.add('loading');
@@ -132,11 +132,11 @@
       $btn.disabled = false;
       $btn.classList.remove('loading', 'cooldown');
       if ($btnText) $btnText.textContent = '지금 갱신';
-      $btn.setAttribute('title', '지금 데이터 갱신 요청 (약 2~3분 소요)');
+      $btn.setAttribute('title', '지금 데이터 갱신 요청 (약 1~3분 소요)');
       if ($mRefreshBtn) {
         $mRefreshBtn.disabled = false;
         $mRefreshBtn.classList.remove('loading', 'cooldown');
-        $mRefreshBtn.setAttribute('title', '지금 데이터 갱신 요청 (약 2~3분 소요)');
+        $mRefreshBtn.setAttribute('title', '지금 데이터 갱신 요청 (약 1~3분 소요)');
       }
       if ($mRefreshStatus) {
         $mRefreshStatus.style.display = 'none';
@@ -995,7 +995,7 @@
   }
 
   /* ======== 스마트 폴링 (2단계 갱신 & 배포 반영 최종 검증) ======== */
-  function startPolling() {
+  function startPolling(startedAt) {
     isPolling = true;
     isDeployWaiting = false;
     pollingStartUpdatedAt = currentUpdatedAt;
@@ -1015,6 +1015,7 @@
           if (result.updated_at && pollingStartUpdatedAt && result.updated_at !== pollingStartUpdatedAt) {
             // 1단계 성공: 수집 완료 감지 ➔ 2단계 최신 데이터 반영 검증 전환
             isDeployWaiting = true;
+            clearTimeout(pollTimeoutId); // 이후는 배포 반영 단계의 자체 제한시간(2분)을 따른다
             updateButtonState();
             showToast('🚀 데이터 수집 완료! 최신 데이터 반영 중...', 'info', 10000);
             startDeployVerification();
@@ -1025,13 +1026,14 @@
         });
     }, POLL_INTERVAL_MS);
 
-    // 5분 타임아웃
+    // 요청 시점 기준 3분 타임아웃 (F5로 복원된 경우 남은 시간만 대기)
     pollTimeoutId = setTimeout(function () {
       if (isPolling) {
         stopPolling(false);
-        showToast('ℹ️ 갱신 처리 시간이 길어지고 있습니다. 잠시 후 새로고침해 보세요.', 'info');
+        loadData(); // API 장애 배지 등 최신 상태 반영
+        showToast('⚠️ 데이터 수집이 지연되어 갱신하지 못했습니다. 기존 데이터를 유지합니다. 잠시 후 다시 시도해 주세요.', 'error', 8000);
       }
-    }, POLL_TIMEOUT_MS);
+    }, Math.max(0, POLL_TIMEOUT_MS - (Date.now() - startedAt)));
   }
 
   // 2단계: 실제 static data/weather.json 파일에 새 updated_at 이 반영될 때까지 5초 간격 검증
@@ -1128,8 +1130,6 @@
   }
 
   /* ======== 갱신 버튼 이벤트 (응답 검증 로직 호환성 개선) ======== */
-  let refreshAutoReloadId = null;
-
   function handleRefresh() {
     if (isPolling || ($btn && $btn.disabled)) return;
 
@@ -1139,19 +1139,14 @@
     isPolling = true;
     updateButtonState();
 
-    clearTimeout(refreshAutoReloadId);
-    refreshAutoReloadId = setTimeout(function () {
-      loadData();
-      showToast('🔄 3분 경과 — 데이터를 자동 새로고침했습니다.', 'info', 4000);
-    }, 3 * 60 * 1000);
-
     fetch(TRIGGER_URL, { method: 'POST' })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         if (data.message || data.success === true || data.status === 'ok') {
-          localStorage.setItem('weather_refresh_started_at', String(Date.now()));
-          showToast('⌛ 갱신 요청 완료! 기상청 데이터 수집 중... (약 2~3분 소요)', 'info', 6000);
-          startPolling();
+          const startedAt = Date.now();
+          localStorage.setItem('weather_refresh_started_at', String(startedAt));
+          showToast('⌛ 갱신 요청 완료! 기상청 데이터 수집 중... (약 1~3분 소요)', 'info', 6000);
+          startPolling(startedAt);
         } else {
           showToast('⚠️ ' + (data.error || '알 수 없는 오류'), 'error');
           isPolling = false;
@@ -1577,9 +1572,10 @@
     // 새로고침(F5) 시 3분 이내 요청 이력이 있다면 갱신 중 상태 및 폴링 감지 자동 복원
     const savedRefreshTime = localStorage.getItem('weather_refresh_started_at');
     if (savedRefreshTime) {
-      const elapsed = Date.now() - Number(savedRefreshTime);
-      if (elapsed < 3 * 60 * 1000) {
-        startPolling();
+      const startedAt = Number(savedRefreshTime);
+      const alreadyUpdated = lastUpdatedAtTimestamp >= startedAt; // 페이지를 닫은 사이 갱신 완료
+      if (Date.now() - startedAt < POLL_TIMEOUT_MS && !alreadyUpdated) {
+        startPolling(startedAt);
       } else {
         localStorage.removeItem('weather_refresh_started_at');
       }

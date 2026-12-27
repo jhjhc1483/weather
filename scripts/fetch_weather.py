@@ -4,7 +4,7 @@
 
 주요 특징:
 1. 공공데이터포털 serviceKey 이중 인코딩 방지 (unquote 처리 후 params 전달)
-2. Connect/Read Timeout 분리 (3초 / 6초) 및 ThreadPoolExecutor 8개 지역 동시 수집
+2. 전체 수집 제한시간(TIME_BUDGET) 안에서만 호출·재시도 및 ThreadPoolExecutor 8개 지역 동시 수집
 3. API 호출 실패 시 기존 weather.json 유효 데이터 100% 보존 (Fallback)
 4. 실패 시 불필요한 쿨다운 방지를 위한 유효 시각 유지
 5. 양평 주간예보 및 7대 API 실시간 진단 연동
@@ -28,8 +28,6 @@ if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
         pass
 
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util import Retry
 
 # ============================================================
 # 환경 변수 로드 및 인증키 정제
@@ -86,11 +84,39 @@ REQUEST_HEADERS = {
     'Accept': 'application/json, text/plain, */*',
 }
 
-# HTTP Session 설정 (해외 Runner 및 네트워크 지연 대응을 위한 Retry 강화)
 session = requests.Session()
-retries = Retry(total=3, backoff_factor=1.5, status_forcelist=[500, 502, 503, 504, 520, 522, 524])
-session.mount('https://', HTTPAdapter(max_retries=retries))
-session.mount('http://', HTTPAdapter(max_retries=retries))
+
+# 정상 응답은 99%가 5초 이내이므로, 그 이상 걸리는 호출은 오래 붙잡지 않고 끊는다.
+CALL_TIMEOUT = (5.0, 10.0)   # (연결, 읽기) 초
+MAX_ATTEMPTS = 2             # 호출당 최대 시도 횟수
+RETRY_WAIT = 1.0
+RETRY_STATUS = {500, 502, 503, 504, 520, 522, 524}
+
+# 전체 수집 제한시간(초). 초과하면 남은 호출은 건너뛰고 받은 데이터 + 기존 데이터로 저장한다.
+# 워크플로의 timeout-minutes(3분)보다 먼저 끝나야 기존 데이터 유지 처리가 실행된다.
+TIME_BUDGET = 90.0
+_deadline = float('inf')     # main() 시작 시 설정
+
+def http_get(url, params):
+    """제한시간 안에서만 재시도하는 GET. 끝내 실패하면 requests 예외를 던진다."""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        remaining = _deadline - time.monotonic()
+        if remaining <= 0:
+            raise requests.Timeout('전체 수집 제한시간 초과')
+        is_last = attempt == MAX_ATTEMPTS
+        try:
+            resp = session.get(url, params=params, headers=REQUEST_HEADERS,
+                               timeout=tuple(min(t, remaining) for t in CALL_TIMEOUT))
+            if resp.status_code not in RETRY_STATUS or is_last:
+                return resp
+        except (requests.Timeout, requests.ConnectionError):
+            if is_last:
+                raise
+        time.sleep(RETRY_WAIT)
+
+def log_api_failure(label, reason):
+    # 예외 메시지에는 인증키가 포함된 URL이 들어있으므로 예외 종류만 남긴다.
+    print(f"  [API 실패] {label}: {reason}")
 
 SERVICE_STATS = {}
 
@@ -106,14 +132,15 @@ def record_stat(service_name, is_ok):
 # ============================================================
 # API 호출 코어 헬퍼
 # ============================================================
-def safe_api_get(url, params, service_name=None, timeout=(10.0, 25.0)):
+def safe_api_get(url, params, service_name=None):
     req_params = {'serviceKey': API_KEY}
     req_params.update(params)
 
     label = service_name or url.rsplit('/', 1)[-1]
     try:
-        resp = session.get(url, params=req_params, headers=REQUEST_HEADERS, timeout=timeout)
+        resp = http_get(url, req_params)
         if resp.status_code != 200:
+            log_api_failure(label, f"HTTP {resp.status_code}")
             record_stat(service_name, False)
             return None
 
@@ -125,13 +152,16 @@ def safe_api_get(url, params, service_name=None, timeout=(10.0, 25.0)):
                 record_stat(service_name, True)
                 return data
             else:
+                log_api_failure(label, f"resultCode={rc}")
                 record_stat(service_name, False)
                 return None
         except (json.JSONDecodeError, AttributeError):
+            log_api_failure(label, "JSON 파싱 실패")
             record_stat(service_name, False)
             return None
 
-    except (requests.Timeout, requests.RequestException):
+    except requests.RequestException as e:
+        log_api_failure(label, type(e).__name__)
         record_stat(service_name, False)
         return None
 
@@ -383,8 +413,7 @@ def fetch_kma_hub_obs(stn_id):
         return None
     url = "https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min"
     try:
-        resp = session.get(url, params={'stn': str(stn_id), 'disp': '1', 'help': '0', 'authKey': KMA_API_HUB_KEY},
-                           timeout=(8.0, 15.0), headers=REQUEST_HEADERS)
+        resp = http_get(url, {'stn': str(stn_id), 'disp': '1', 'help': '0', 'authKey': KMA_API_HUB_KEY})
         if resp.status_code == 200:
             lines = [line.strip() for line in resp.text.splitlines() if line.strip() and not line.startswith('#')]
             if lines:
@@ -401,8 +430,8 @@ def fetch_kma_hub_obs(stn_id):
                         'wind_speed': _tf(parts[7]),
                         'rn_day': _tf(parts[13])
                     }
-    except Exception:
-        pass
+    except Exception as e:
+        log_api_failure('기상청 API 허브', type(e).__name__)
     return None
 
 def fetch_dust_alerts():
@@ -410,7 +439,7 @@ def fetch_dust_alerts():
     data = safe_api_get("https://apis.data.go.kr/B552584/UlfptcaAlarmInqireSvc/getUlfptcaAlarmInfo", {
         'returnType': 'json', 'year': str(datetime.now(KST).year),
         'numOfRows': '100', 'pageNo': '1'
-    }, service_name='에어코리아 미세먼지경보', timeout=(10.0, 20.0))
+    }, service_name='에어코리아 미세먼지경보')
 
     if not data:
         return alerts_by_loc
@@ -456,7 +485,7 @@ def fetch_alerts():
     data = safe_api_get(f"{BASE_ALERT}/getWthrWrnMsg", {
         'pageNo': '1', 'numOfRows': '15', 'dataType': 'JSON',
         'stnId': '108', 'fromTmFc': from_str, 'toTmFc': today_str
-    }, service_name='기상청 기상특보', timeout=(10.0, 20.0))
+    }, service_name='기상청 기상특보')
 
     if not data:
         return alerts_by_loc
@@ -820,6 +849,13 @@ def process_location(name, cfg, now, today_str, alerts_data, existing_loc=None, 
             loc_res['temperature'] = existing_loc['temperature']
         if loc_res['dust']['pm10'] == '-' and existing_loc.get('dust', {}).get('pm10') not in ('-', None):
             loc_res['dust'] = existing_loc['dust']
+        # 단기예보를 못 받으면 개황이 '맑음', 예상 강수가 '없음'으로 잘못 표시되므로 오늘 받아둔 예보를 유지
+        if not v_items and existing_base_date == today_str:
+            for k in ('overview', 'overview_1', 'overview_2', 'overview_labels', 'overview_slot', 'rain_forecast'):
+                if k in existing_loc:
+                    loc_res[k] = existing_loc[k]
+            for k in ('min', 'max'):
+                loc_res['temperature'][k] = existing_loc.get('temperature', {}).get(k, '-')
 
     loc_res['forecast_summary'] = generate_forecast_summary(name, loc_res)
     return loc_res
@@ -932,6 +968,8 @@ def fetch_yangpyeong_weekly_data(now, today_str):
     """양평 7일 예보: 단기예보(약 4~5일) + 중기예보(그 이후). 자료가 없는 칸은 '-'"""
     cfg = LOCATIONS.get('양평', {'nx': 70, 'ny': 126})
     v_items = fetch_vilage_fcst(cfg['nx'], cfg['ny'], now, today_str, max_days=6)
+    if not v_items:
+        raise RuntimeError('단기예보 응답 없음 — 기존 주간예보 유지')
     ta_base, ta = fetch_mid_fcst('getMidTa', YP_MID_TA_REG, now)
     land_base, land = fetch_mid_fcst('getMidLandFcst', YP_MID_LAND_REG, now)
 
@@ -976,6 +1014,9 @@ def fetch_yangpyeong_weekly_data(now, today_str):
 # 메인 실행
 # ============================================================
 def main():
+    global _deadline
+    started = time.monotonic()
+    _deadline = started + TIME_BUDGET
     now = datetime.now(KST)
     today_str = now.strftime('%Y%m%d')
 
@@ -1066,6 +1107,7 @@ def main():
         day_week = existing_data.get('day_of_week', day_week)
         time_disp = existing_data.get('time_display', time_disp)
         updated_at_str = existing_data.get('updated_at', updated_at_str)
+        locations_data = existing_data.get('locations') or locations_data
 
     result = {
         'updated_at': updated_at_str,
@@ -1106,7 +1148,7 @@ def main():
     except Exception as e:
         print(f"[WARNING] API 진단 저장 실패: {e}")
 
-    print(f"=== 수집 프로세스 종료 (상태: {api_code}) ===")
+    print(f"=== 수집 프로세스 종료 (상태: {api_code}, 소요 {time.monotonic() - started:.0f}초) ===")
 
 if __name__ == '__main__':
     main()
