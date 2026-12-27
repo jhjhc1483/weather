@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-28T08:18:48+09:00",
+  "updated_at": "2026-12-28T08:21:18+09:00",
   "base_date": "20261228",
   "date_display": "12.28",
   "day_of_week": "월",
-  "time_display": "08:18",
+  "time_display": "08:21",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -36,7 +36,7 @@
         "max": "1.0"
       },
       "wind": {
-        "direction": "서남서풍",
+        "direction": "서풍",
         "speed": "0.1m/s"
       },
       "rain_accumulated": 0.4,
@@ -92,7 +92,7 @@
       },
       "wind": {
         "direction": "서풍",
-        "speed": "1.2m/s"
+        "speed": "1.0m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -133,16 +133,16 @@
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "0.9",
-        "feels_like": "-0.4",
+        "current": "3.5",
+        "feels_like": "1.8",
         "min": "-2.0",
         "max": "7.0"
       },
       "wind": {
-        "direction": "동남동풍",
-        "speed": "1.3m/s"
+        "direction": "남서풍",
+        "speed": "1.8m/s"
       },
-      "rain_accumulated": 0,
+      "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
       "rain_forecast": [],
       "alerts": [],
@@ -170,13 +170,13 @@
       },
       "temperature": {
         "current": "-1.1",
-        "feels_like": "-3.5",
+        "feels_like": "-3.0",
         "min": "-2.0",
         "max": "6.0"
       },
       "wind": {
         "direction": "북서풍",
-        "speed": "1.8m/s"
+        "speed": "1.5m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
@@ -261,8 +261,8 @@
         "max": "5.0"
       },
       "wind": {
-        "direction": "북북서풍",
-        "speed": "0.8m/s"
+        "direction": "북서풍",
+        "speed": "0.7m/s"
       },
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
