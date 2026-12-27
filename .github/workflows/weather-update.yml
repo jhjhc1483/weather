@@ -8,33 +8,53 @@ on:
 permissions:
   contents: write
 
+# 가끔 배정된 GitHub 서버에서 기상청·공공데이터포털로 연결 자체가 안 된다.
+# 같은 서버에서는 재시도해도 소용없으므로, 연결을 먼저 확인하고 안 되면 다른 서버(새 job)로 넘긴다.
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 3       # 정상 수집은 1~2분. 스크립트가 90초 제한으로 먼저 마무리하며, 이 값은 최후의 안전장치
+    timeout-minutes: 3       # 최후의 안전장치 (수집 스크립트는 90초 제한으로 먼저 마무리)
+    outputs:
+      reachable: ${{ steps.net.outputs.reachable }}
+    steps: &collect_steps
+      - name: Check connection
+        id: net
+        run: |
+          for i in 1 2; do
+            if timeout 5 bash -c '</dev/tcp/apis.data.go.kr/443' 2>/dev/null; then
+              echo "reachable=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::warning::이 서버에서는 공공데이터포털에 연결할 수 없습니다."
+          echo "reachable=false" >> "$GITHUB_OUTPUT"
 
-    steps:
       - name: Checkout
+        if: steps.net.outputs.reachable == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Python
+        if: steps.net.outputs.reachable == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
       - name: Install dependencies
+        if: steps.net.outputs.reachable == 'true'
         run: pip install -r requirements.txt
 
       - name: Fetch weather data
+        if: steps.net.outputs.reachable == 'true'
         run: python -u scripts/fetch_weather.py
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           KMA_API_HUB_KEY: ${{ secrets.KMA_API_HUB_KEY }}
 
       - name: Commit and push
+        if: steps.net.outputs.reachable == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -45,3 +65,32 @@ jobs:
             git commit -m "chore: update weather data $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')"
           git pull --rebase --autostash
           git push
+
+  update_2nd_server:
+    needs: update
+    if: needs.update.outputs.reachable == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      reachable: ${{ steps.net.outputs.reachable }}
+    steps: *collect_steps
+
+  update_3rd_server:
+    needs: update_2nd_server
+    if: needs.update_2nd_server.outputs.reachable == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      reachable: ${{ steps.net.outputs.reachable }}
+    steps: *collect_steps
+
+  # 서버 3대 모두 연결 실패 → 실행을 '실패'로 표시 (기존 데이터는 그대로 유지)
+  unreachable:
+    needs: update_3rd_server
+    if: needs.update_3rd_server.outputs.reachable == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: |
+          echo "::error::서버 3대 모두 공공데이터포털에 연결하지 못했습니다."
+          exit 1
