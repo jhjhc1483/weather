@@ -1,333 +1,49 @@
 {
-  "updated_at": "2026-12-27T10:49:57+09:00",
+  "updated_at": "2026-12-27T18:19:26+09:00",
   "base_date": "20261227",
   "date_display": "12.27",
   "day_of_week": "일",
-  "time_display": "10:49",
+  "time_display": "18:19",
   "api_status": {
-    "code": "WARNING",
-    "message": "공공데이터포털 일부 서비스(에어코리아 미세먼지경보) 응답 지연이 발생하였습니다.",
-    "failed_services": [
-      "에어코리아 미세먼지경보"
-    ],
+    "code": "OK",
+    "message": "공공데이터포털 API 수집 정상 완료",
+    "failed_services": [],
     "degraded_services": []
   },
   "locations": {
     "양평": {
-      "overview": "맑음 / 눈",
-      "overview_1": "맑음",
+      "overview": "눈 / 눈",
+      "overview_1": "눈",
       "overview_2": "눈",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "17",
+        "pm10": "15",
         "pm10_grade": "좋음",
-        "pm25": "15",
-        "pm25_grade": "좋음",
+        "pm25": "10",
+        "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "양평읍",
         "primary_station": "양평읍"
       },
       "temperature": {
-        "current": "-7.8",
-        "feels_like": "-12.3",
-        "min": "-15.0",
-        "max": "-3.0"
-      },
-      "wind": {
-        "direction": "남남동풍",
-        "speed": "2.5m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [
-        {
-          "time_range": "18:00~내일 01:00",
-          "amount": 3.5,
-          "ptype": "눈",
-          "snow": 1.4,
-          "snow_text": "1.4cm"
-        },
-        {
-          "time_range": "내일 06:00~07:00",
-          "amount": 0.5,
-          "ptype": "눈",
-          "snow": 0.7,
-          "snow_text": "1cm 미만"
-        }
-      ],
-      "alerts": [
-        {
-          "name": "건조주의보",
-          "status": "발효중",
-          "effective_time": "",
-          "is_new": false
-        }
-      ],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "⚠️ 건조주의보 발효 중! 안전에 유의하세요."
-    },
-    "경산": {
-      "overview": "맑음 / 맑음",
-      "overview_1": "맑음",
-      "overview_2": "맑음",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "16",
-        "pm10_grade": "좋음",
-        "pm25": "6",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "시지동",
-        "primary_station": "시지동"
-      },
-      "temperature": {
-        "current": "-3.8",
-        "feels_like": "-7.5",
-        "min": "-9.0",
-        "max": "2.0"
-      },
-      "wind": {
-        "direction": "서북서풍",
-        "speed": "2.5m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [],
-      "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -3.8℃ 영하권 추위입니다. 따뜻하게 입으세요!"
-    },
-    "사천": {
-      "overview": "맑음 / 맑음",
-      "overview_1": "맑음",
-      "overview_2": "맑음",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "14",
-        "pm10_grade": "좋음",
-        "pm25": "9",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "사천읍",
-        "primary_station": "사천읍"
-      },
-      "temperature": {
-        "current": "-1.7",
-        "feels_like": "-3.9",
-        "min": "-9.0",
-        "max": "3.0"
-      },
-      "wind": {
-        "direction": "서북서풍",
-        "speed": "1.6m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [],
-      "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -1.7℃ 영하권 추위입니다. 따뜻하게 입으세요!"
-    },
-    "함안": {
-      "overview": "맑음 / 맑음",
-      "overview_1": "맑음",
-      "overview_2": "맑음",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "9",
-        "pm10_grade": "좋음",
-        "pm25": "7",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "가야읍",
-        "primary_station": "가야읍"
-      },
-      "temperature": {
         "current": "-3.3",
         "feels_like": "-3.3",
-        "min": "-8.0",
-        "max": "1.0"
-      },
-      "wind": {
-        "direction": "동북동풍",
-        "speed": "0.8m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [],
-      "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -3.3℃ 영하권 추위입니다. 따뜻하게 입으세요!"
-    },
-    "성주": {
-      "overview": "맑음 / 맑음",
-      "overview_1": "맑음",
-      "overview_2": "맑음",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "17",
-        "pm10_grade": "좋음",
-        "pm25": "16",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "성주군",
-        "primary_station": "성주군"
-      },
-      "temperature": {
-        "current": "-4.0",
-        "feels_like": "-4.0",
-        "min": "-10.0",
-        "max": "3.0"
-      },
-      "wind": {
-        "direction": "남남동풍",
-        "speed": "1.0m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [],
-      "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -4.0℃ 영하권 추위입니다. 따뜻하게 입으세요!"
-    },
-    "세종": {
-      "overview": "맑음 / 맑음",
-      "overview_1": "맑음",
-      "overview_2": "맑음",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "12",
-        "pm10_grade": "좋음",
-        "pm25": "4",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "아름동",
-        "primary_station": "아름동"
-      },
-      "temperature": {
-        "current": "-4.3",
-        "feels_like": "-7.2",
-        "min": "-11.0",
-        "max": "0.0"
-      },
-      "wind": {
-        "direction": "동북동풍",
-        "speed": "1.8m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [],
-      "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -4.3℃ 영하권 추위입니다. 따뜻하게 입으세요!"
-    },
-    "계룡": {
-      "overview": "맑음 / 맑음",
-      "overview_1": "맑음",
-      "overview_2": "맑음",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "23",
-        "pm10_grade": "좋음",
-        "pm25": "17",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "엄사면",
-        "primary_station": "엄사면"
-      },
-      "temperature": {
-        "current": "-5.2",
-        "feels_like": "-5.2",
-        "min": "-11.0",
-        "max": "0.0"
+        "min": "-15.0",
+        "max": "-3.3"
       },
       "wind": {
         "direction": "동남동풍",
-        "speed": "1.2m/s"
+        "speed": "0.4m/s"
       },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
+      "rain_accumulated": 0.2,
+      "rain_accumulated_type": "눈",
       "rain_forecast": [
         {
-          "time_range": "내일 00:00~01:00",
-          "amount": 0.5,
-          "ptype": "눈",
-          "snow": 0.2,
-          "snow_text": "1cm 미만"
-        }
-      ],
-      "alerts": [],
-      "hourly_rn1": {},
-      "hourly_pty": {},
-      "forecast_summary": "❄️ 내일 00:00~01:00 눈 예보(예상 적설 1cm 미만)! 빙판길 미끄럼에 주의하세요."
-    },
-    "임실": {
-      "overview": "맑음 / 눈",
-      "overview_1": "맑음",
-      "overview_2": "눈",
-      "overview_labels": [
-        "금일 오전",
-        "금일 오후"
-      ],
-      "overview_slot": "AM",
-      "dust": {
-        "pm10": "13",
-        "pm10_grade": "좋음",
-        "pm25": "11",
-        "pm25_grade": "좋음",
-        "is_fallback": false,
-        "station_used": "임실읍",
-        "primary_station": "임실읍"
-      },
-      "temperature": {
-        "current": "-3.9",
-        "feels_like": "-3.9",
-        "min": "-10.0",
-        "max": "0.0"
-      },
-      "wind": {
-        "direction": "동풍",
-        "speed": "0.8m/s"
-      },
-      "rain_accumulated": 0.0,
-      "rain_accumulated_type": null,
-      "rain_forecast": [
-        {
-          "time_range": "20:00~23:00",
+          "time_range": "18:00~21:00",
           "amount": 1.5,
           "ptype": "눈",
           "snow": 0.6,
@@ -341,17 +57,326 @@
           "snow_text": "1cm 미만"
         },
         {
-          "time_range": "내일 02:00~10:00",
-          "amount": 4.0,
+          "time_range": "내일 06:00~07:00",
+          "amount": 0.5,
           "ptype": "눈",
-          "snow": 1.9,
-          "snow_text": "1.9cm"
+          "snow": 1.2,
+          "snow_text": "1.2cm"
         }
       ],
+      "alerts": [
+        {
+          "name": "건조주의보",
+          "status": "발효중",
+          "effective_time": "",
+          "is_new": false
+        }
+      ],
+      "hourly_rn1": {
+        "18": 0.5
+      },
+      "hourly_pty": {
+        "18": 3
+      },
+      "forecast_summary": "⚠️ 건조주의보 발효 중! 안전에 유의하세요."
+    },
+    "경산": {
+      "overview": "맑음 / 구름많음",
+      "overview_1": "맑음",
+      "overview_2": "구름많음",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "20",
+        "pm10_grade": "좋음",
+        "pm25": "8",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "시지동",
+        "primary_station": "시지동"
+      },
+      "temperature": {
+        "current": "-1.4",
+        "feels_like": "-1.4",
+        "min": "-9.0",
+        "max": "2.0"
+      },
+      "wind": {
+        "direction": "남남서풍",
+        "speed": "0.6m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [],
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "❄️ 20:00~23:00 눈 예보(예상 적설 2.7cm)! 빙판길 미끄럼에 주의하세요."
+      "forecast_summary": "🧊 현재 기온 -1.4℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+    },
+    "사천": {
+      "overview": "맑음 / 맑음",
+      "overview_1": "맑음",
+      "overview_2": "맑음",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "15",
+        "pm10_grade": "좋음",
+        "pm25": "11",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "사천읍",
+        "primary_station": "사천읍"
+      },
+      "temperature": {
+        "current": "-0.9",
+        "feels_like": "-0.9",
+        "min": "-9.0",
+        "max": "3.0"
+      },
+      "wind": {
+        "direction": "남서풍",
+        "speed": "1.0m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [],
+      "alerts": [],
+      "hourly_rn1": {},
+      "hourly_pty": {},
+      "forecast_summary": "🧊 현재 기온 -0.9℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+    },
+    "함안": {
+      "overview": "구름많음 / 맑음",
+      "overview_1": "구름많음",
+      "overview_2": "맑음",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "8",
+        "pm10_grade": "좋음",
+        "pm25": "8",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "가야읍",
+        "primary_station": "가야읍"
+      },
+      "temperature": {
+        "current": "-1.3",
+        "feels_like": "-1.3",
+        "min": "-8.0",
+        "max": "1.0"
+      },
+      "wind": {
+        "direction": "남남서풍",
+        "speed": "0.8m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [],
+      "alerts": [],
+      "hourly_rn1": {},
+      "hourly_pty": {},
+      "forecast_summary": "🧊 현재 기온 -1.3℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+    },
+    "성주": {
+      "overview": "맑음 / 흐림",
+      "overview_1": "맑음",
+      "overview_2": "흐림",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "20",
+        "pm10_grade": "좋음",
+        "pm25": "11",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "성주군",
+        "primary_station": "성주군"
+      },
+      "temperature": {
+        "current": "-1.7",
+        "feels_like": "-1.7",
+        "min": "-10.0",
+        "max": "3.0"
+      },
+      "wind": {
+        "direction": "서풍",
+        "speed": "0.2m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [],
+      "alerts": [],
+      "hourly_rn1": {},
+      "hourly_pty": {},
+      "forecast_summary": "🧊 현재 기온 -1.7℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+    },
+    "세종": {
+      "overview": "흐림 / 구름많음",
+      "overview_1": "흐림",
+      "overview_2": "구름많음",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "16",
+        "pm10_grade": "좋음",
+        "pm25": "14",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "아름동",
+        "primary_station": "아름동"
+      },
+      "temperature": {
+        "current": "-1.9",
+        "feels_like": "-1.9",
+        "min": "-11.0",
+        "max": "0.0"
+      },
+      "wind": {
+        "direction": "남동풍",
+        "speed": "0.5m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [
+        {
+          "time_range": "18:00~20:00",
+          "amount": 1.0,
+          "ptype": "눈"
+        }
+      ],
+      "alerts": [],
+      "hourly_rn1": {
+        "18": 0.5
+      },
+      "hourly_pty": {
+        "18": 3
+      },
+      "forecast_summary": "❄️ 18:00~20:00 눈 예보(강수량 1.0mm)! 빙판길 미끄럼에 주의하세요."
+    },
+    "계룡": {
+      "overview": "구름많음 / 눈",
+      "overview_1": "구름많음",
+      "overview_2": "눈",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "34",
+        "pm10_grade": "좋음",
+        "pm25": "16",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "엄사면",
+        "primary_station": "엄사면"
+      },
+      "temperature": {
+        "current": "-1.9",
+        "feels_like": "-4.8",
+        "min": "-11.0",
+        "max": "0.0"
+      },
+      "wind": {
+        "direction": "남남서풍",
+        "speed": "2.1m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [
+        {
+          "time_range": "18:00~21:00",
+          "amount": 1.5,
+          "ptype": "눈"
+        },
+        {
+          "time_range": "내일 00:00~02:00",
+          "amount": 1.0,
+          "ptype": "눈",
+          "snow": 2.0,
+          "snow_text": "2.0cm"
+        }
+      ],
+      "alerts": [],
+      "hourly_rn1": {
+        "18": 0.5
+      },
+      "hourly_pty": {
+        "18": 7
+      },
+      "forecast_summary": "❄️ 내일 00:00~02:00 눈 예보(예상 적설 2.0cm)! 빙판길 미끄럼에 주의하세요."
+    },
+    "임실": {
+      "overview": "눈 / 눈",
+      "overview_1": "눈",
+      "overview_2": "눈",
+      "overview_labels": [
+        "금일 오후",
+        "다음날 오전"
+      ],
+      "overview_slot": "PM",
+      "dust": {
+        "pm10": "16",
+        "pm10_grade": "좋음",
+        "pm25": "12",
+        "pm25_grade": "좋음",
+        "is_fallback": false,
+        "station_used": "임실읍",
+        "primary_station": "임실읍"
+      },
+      "temperature": {
+        "current": "-0.6",
+        "feels_like": "-2.6",
+        "min": "-10.0",
+        "max": "0.0"
+      },
+      "wind": {
+        "direction": "북북서풍",
+        "speed": "1.6m/s"
+      },
+      "rain_accumulated": 0.0,
+      "rain_accumulated_type": null,
+      "rain_forecast": [
+        {
+          "time_range": "18:00~21:00",
+          "amount": 1.5,
+          "ptype": "눈",
+          "snow": 0.7,
+          "snow_text": "1cm 미만"
+        },
+        {
+          "time_range": "내일 00:00~10:00",
+          "amount": 5.0,
+          "ptype": "눈",
+          "snow": 2.7,
+          "snow_text": "2.7cm"
+        }
+      ],
+      "alerts": [],
+      "hourly_rn1": {
+        "18": 0.5
+      },
+      "hourly_pty": {
+        "18": 3
+      },
+      "forecast_summary": "❄️ 18:00~21:00 눈 예보(예상 적설 3.4cm)! 빙판길 미끄럼에 주의하세요."
     }
   },
   "location_order": [
