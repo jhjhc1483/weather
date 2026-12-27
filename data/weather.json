@@ -5,9 +5,17 @@
   "day_of_week": "월",
   "time_display": "07:48",
   "api_status": {
-    "code": "OK",
-    "message": "공공데이터포털 API 수집 정상 완료",
-    "failed_services": [],
+    "code": "ERROR",
+    "message": "공공데이터포털(기상청 API) 응답 지연으로 기존 관측 데이터를 유효 유지합니다.",
+    "failed_services": [
+      "에어코리아 미세먼지경보",
+      "기상청 기상특보",
+      "기상청 초단기실황",
+      "기상청 초단기예보",
+      "기상청 단기예보",
+      "기상청 단기예보(새벽)",
+      "에어코리아 미세먼지"
+    ],
     "degraded_services": []
   },
   "locations": {
