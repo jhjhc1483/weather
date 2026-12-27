@@ -1,48 +1,35 @@
 {
-  "updated_at": "2026-12-27T20:15:31+09:00",
+  "updated_at": "2026-12-28T02:04:05+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
       "label": "오늘",
-      "date_display": "12.27 (일)",
-      "overview": "눈",
-      "temperature": {
-        "min": "-15.0",
-        "max": "-4.0"
-      },
-      "wind": {
-        "direction": "남남서풍",
-        "speed": "1.7m/s"
-      }
-    },
-    {
-      "label": "내일",
       "date_display": "12.28 (월)",
       "overview": "눈",
       "temperature": {
-        "min": "-6.0",
+        "min": "-5.0",
         "max": "1.0"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "1.9m/s"
+        "speed": "1.8m/s"
       }
     },
     {
-      "label": "모레",
+      "label": "내일",
       "date_display": "12.29 (화)",
       "overview": "맑음",
       "temperature": {
-        "min": "-10.0",
+        "min": "-9.0",
         "max": "0.0"
       },
       "wind": {
         "direction": "북서풍",
-        "speed": "1.6m/s"
+        "speed": "1.5m/s"
       }
     },
     {
-      "label": "3일후",
+      "label": "모레",
       "date_display": "12.30 (수)",
       "overview": "맑음",
       "temperature": {
@@ -55,7 +42,7 @@
       }
     },
     {
-      "label": "4일후",
+      "label": "3일후",
       "date_display": "12.31 (목)",
       "overview": "흐리고 비/눈",
       "temperature": {
@@ -68,7 +55,7 @@
       }
     },
     {
-      "label": "5일후",
+      "label": "4일후",
       "date_display": "01.01 (금)",
       "overview": "맑음",
       "temperature": {
@@ -81,12 +68,25 @@
       }
     },
     {
-      "label": "6일후",
+      "label": "5일후",
       "date_display": "01.02 (토)",
       "overview": "맑음",
       "temperature": {
         "min": "-13.0",
         "max": "-5.0"
+      },
+      "wind": {
+        "direction": "-",
+        "speed": "-"
+      }
+    },
+    {
+      "label": "6일후",
+      "date_display": "01.03 (일)",
+      "overview": "맑음",
+      "temperature": {
+        "min": "-12.0",
+        "max": "-2.0"
       },
       "wind": {
         "direction": "-",
