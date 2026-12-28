@@ -408,31 +408,85 @@ def fetch_air(station, fallback_station=None):
     return {'pm10': '-', 'pm10_grade': '-', 'pm25': '-', 'pm25_grade': '-',
             'is_fallback': False, 'station_used': station, 'primary_station': station}
 
-def fetch_kma_hub_obs(stn_id):
-    if not KMA_API_HUB_KEY or not stn_id:
-        return None
-    url = "https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min"
+KMA_HUB_URL = "https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min"
+HUB_BUDGET = 60.0        # 관측소 값 재시도에 쓰는 최대 시간(초)
+HUB_RETRY_WAIT = 3.0
+HUB_WORKERS = 3          # 지점별 재요청의 동시 호출 수
+
+def _hub_num(v):
     try:
-        resp = http_get(url, {'stn': str(stn_id), 'disp': '1', 'help': '0', 'authKey': KMA_API_HUB_KEY})
-        if resp.status_code == 200:
-            lines = [line.strip() for line in resp.text.splitlines() if line.strip() and not line.startswith('#')]
-            if lines:
-                parts = [p.strip() for p in lines[-1].split(',')]
-                if len(parts) >= 14:
-                    def _tf(v):
-                        try:
-                            f = float(v)
-                            return f if f > -50 else None
-                        except (ValueError, TypeError): return None
-                    return {
-                        'temp': _tf(parts[8]),
-                        'wind_deg': _tf(parts[6]),
-                        'wind_speed': _tf(parts[7]),
-                        'rn_day': _tf(parts[13])
-                    }
-    except Exception as e:
+        f = float(v)
+        return f if f > -50 else None    # -99.x 는 결측
+    except (ValueError, TypeError):
+        return None
+
+def _request_hub(stn, hub_deadline):
+    """허브 1회 호출 → {지점번호: 관측값}. stn='0'이면 전체 지점. 실패하면 빈 dict."""
+    remaining = hub_deadline - time.monotonic()
+    if remaining <= 0:
+        return {}
+    try:
+        resp = session.get(KMA_HUB_URL, headers=REQUEST_HEADERS,
+                           params={'stn': stn, 'disp': '1', 'help': '0', 'authKey': KMA_API_HUB_KEY},
+                           timeout=tuple(min(t, remaining) for t in CALL_TIMEOUT))
+    except requests.RequestException as e:
         log_api_failure('기상청 API 허브', type(e).__name__)
-    return None
+        return {}
+    if resp.status_code != 200:
+        log_api_failure('기상청 API 허브', f"HTTP {resp.status_code}")
+        return {}
+
+    rows = {}
+    for line in resp.content.decode('euc-kr', 'replace').splitlines():
+        parts = [p.strip() for p in line.split(',')]
+        if line.startswith('#') or len(parts) < 14 or not parts[1].isdigit():
+            continue
+        rows[str(int(parts[1]))] = {
+            'time': parts[0],
+            'temp': _hub_num(parts[8]),
+            'wind_deg': _hub_num(parts[6]),
+            'wind_speed': _hub_num(parts[7]),
+            'rn_day': _hub_num(parts[13])
+        }
+    if not rows:
+        log_api_failure('기상청 API 허브', '관측 자료 없음')
+    return rows
+
+def fetch_hub_observations(stn_ids):
+    """관측소 실측값 수집. 전체 지점을 1건으로 받고, 빠진 지점은 제한시간까지 다시 요청한다."""
+    if not KMA_API_HUB_KEY:
+        return {}
+    started = time.monotonic()
+    hub_deadline = min(_deadline, started + HUB_BUDGET)
+    obs = {}
+    answered = set()     # 개별 요청에 응답한 지점 (기온이 결측이어도 더 요청하지 않음)
+    attempt = 0
+    while True:
+        missing = [s for s in stn_ids if s not in answered and obs.get(s, {}).get('temp') is None]
+        if not missing:
+            break
+        if attempt:
+            if hub_deadline - time.monotonic() <= HUB_RETRY_WAIT:
+                break
+            time.sleep(HUB_RETRY_WAIT)
+        attempt += 1
+        if attempt % 2:
+            rows = _request_hub('0', hub_deadline)
+        else:
+            rows = {}
+            with ThreadPoolExecutor(max_workers=HUB_WORKERS) as ex:
+                for r in ex.map(lambda s: _request_hub(s, hub_deadline), missing):
+                    rows.update(r)
+            answered.update(s for s in missing if s in rows)
+        for s in missing:
+            if s in rows:
+                obs[s] = rows[s]
+
+    got = [s for s in stn_ids if obs.get(s, {}).get('temp') is not None]
+    times = sorted({obs[s]['time'] for s in got})
+    print(f"  [관측소 실측] {len(got)}/{len(stn_ids)}개 지점 수집 "
+          f"(요청 {attempt}회차, {time.monotonic() - started:.1f}초, 관측시각 {', '.join(times) or '-'})")
+    return obs
 
 def fetch_dust_alerts():
     alerts_by_loc = {ln: [] for ln in LOCATIONS}
@@ -611,14 +665,14 @@ def generate_forecast_summary(loc_name, data):
 # ============================================================
 # 지역별 수집 및 데이터 결합 (Fallback 강화)
 # ============================================================
-def process_location(name, cfg, now, today_str, alerts_data, existing_loc=None, existing_base_date=None):
+def process_location(name, cfg, now, today_str, alerts_data, hub_future, existing_loc=None, existing_base_date=None):
     nx, ny = cfg['nx'], cfg['ny']
 
     ncst = fetch_ncst(nx, ny, now)
     u_items = fetch_ultra_fcst(nx, ny, now)
     v_items = fetch_vilage_fcst(nx, ny, now, today_str)
     air = fetch_air(cfg['station'], cfg.get('fallback_station'))
-    kma_obs = fetch_kma_hub_obs(cfg.get('kma_stn'))
+    kma_obs = hub_future.result().get(cfg.get('kma_stn'))
 
     ov_data = get_period_overviews(now, today_str, ncst, u_items, v_items)
 
@@ -1036,6 +1090,11 @@ def main():
         except Exception:
             existing_data = None
 
+    # 관측소 실측값은 재시도 시간을 벌 수 있도록 가장 먼저, 다른 수집과 나란히 받는다
+    hub_exec = ThreadPoolExecutor(max_workers=1)
+    hub_future = hub_exec.submit(fetch_hub_observations, [cfg['kma_stn'] for cfg in LOCATIONS.values()])
+    hub_exec.shutdown(wait=False)
+
     # 특보 및 미세먼지 경보 병렬 수집
     with ThreadPoolExecutor(max_workers=2) as alert_exec:
         f_alerts = alert_exec.submit(fetch_alerts)
@@ -1058,7 +1117,7 @@ def main():
         cfg = LOCATIONS[name]
         existing_loc = existing_data.get('locations', {}).get(name) if existing_data else None
         try:
-            res = process_location(name, cfg, now, today_str, combined_alerts, existing_loc, existing_base_date)
+            res = process_location(name, cfg, now, today_str, combined_alerts, hub_future, existing_loc, existing_base_date)
             return name, res
         except Exception as e:
             print(f"  [{name}] 수집 오류: {e}")
