@@ -29,6 +29,8 @@
             <span class="m-time-badge" id="m-time-display">--:-- 기준</span>
             <span class="m-refresh-status" id="m-refresh-status" style="display: none;"></span>
           </div>
+          <!-- 관측소 값 대신 격자값을 쓴 경우 안내 (모바일용, 초기 숨김) -->
+          <button type="button" class="obs-note" id="m-obs-note" style="display: none;"></button>
         </div>
         <div class="m-header-actions">
           <button type="button" class="m-icon-btn m-refresh-btn" id="m-refresh-btn" title="지금 데이터 갱신 요청" aria-label="지금 데이터 갱신">
@@ -139,6 +141,9 @@
           </svg>
         </button>
       </div>
+
+      <!-- 관측소 값 대신 격자값을 쓴 경우 안내 (초기 숨김) -->
+      <button type="button" class="obs-note" id="obs-note" style="display: none;"></button>
     </header>
 
     <!-- 테이블 영역 -->

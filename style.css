@@ -132,7 +132,27 @@ body {
 .header::before {
   content: "";
   display: block;
+  grid-column: 1;
+  grid-row: 1;
 }
+
+/* 관측소 값 대신 격자값을 쓴 경우의 작은 안내 (PC: 좌측 상단 빈 곳, 모바일: 기준 시각 아래) */
+.obs-note {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.obs-note:hover { text-decoration: underline; }
 
 .title {
   grid-column: 2;
@@ -1726,6 +1746,12 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
   }
   .m-refresh-status.polling {
     color: var(--accent);
+  }
+  .m-title-wrap .obs-note {
+    display: block;
+    margin-top: 0.2rem;
+    padding: 0.1rem 0;
+    font-size: 0.72rem;
   }
 
   .m-header-actions {

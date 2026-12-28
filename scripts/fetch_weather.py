@@ -885,6 +885,8 @@ def process_location(name, cfg, now, today_str, alerts_data, hub_future, existin
         'dust': air,
         'temperature': {'current': cur_temp, 'feels_like': feels_like, 'min': min_t, 'max': max_t},
         'wind': {'direction': w_dir, 'speed': w_spd_text},
+        # 관측소 실측값이 없어 격자값(초단기실황)으로 대신한 경우 그 기준 시(예: '07'), 실측값이면 None
+        'grid_obs_hour': get_ncst_base(now)[1][:2] if (kma_obs or {}).get('temp') is None else None,
         'rain_accumulated': round(acc_rain, 1),
         'rain_accumulated_type': acc_ptype,
         'rain_forecast': rain_forecast,
@@ -901,6 +903,7 @@ def process_location(name, cfg, now, today_str, alerts_data, hub_future, existin
             loc_res['overview_2'] = existing_loc.get('overview_2', '-')
         if loc_res['temperature']['current'] == '-' and existing_loc.get('temperature', {}).get('current') not in ('-', None):
             loc_res['temperature'] = existing_loc['temperature']
+            loc_res['grid_obs_hour'] = existing_loc.get('grid_obs_hour')
         if loc_res['dust']['pm10'] == '-' and existing_loc.get('dust', {}).get('pm10') not in ('-', None):
             loc_res['dust'] = existing_loc['dust']
         # 단기예보를 못 받으면 개황이 '맑음', 예상 강수가 '없음'으로 잘못 표시되므로 오늘 받아둔 예보를 유지

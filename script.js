@@ -33,6 +33,7 @@
   const $mainTitle = document.getElementById('main-title');
   const $time = document.getElementById('time-display');
   const $apiBadge = document.getElementById('api-status-badge');
+  const $obsNotes = [document.getElementById('obs-note'), document.getElementById('m-obs-note')].filter(Boolean);
   const $btn = document.getElementById('refresh-btn');
   const $btnText = $btn ? $btn.querySelector('.btn-text') : null;
   const $toast = document.getElementById('toast');
@@ -864,6 +865,30 @@
         if ($mApiBadge) $mApiBadge.style.display = 'none';
       }
     }
+
+    updateObsNote(data);
+  }
+
+  /* ======== 관측소 값 대신 격자값을 쓴 지역 안내 ======== */
+  function getGridObs(data) {
+    const locs = (data && data.locations) || {};
+    const order = ((data && data.location_order) || LOCATION_ORDER).filter(function (n) { return locs[n]; });
+    const names = order.filter(function (n) { return locs[n].grid_obs_hour; });
+    const hours = names.map(function (n) { return locs[n].grid_obs_hour; });
+    const sameHour = hours.every(function (h) { return h === hours[0]; });
+    return { names: names, isAll: names.length === order.length, hour: sameHour && hours.length ? hours[0] + '시 ' : '' };
+  }
+
+  function updateObsNote(data) {
+    const grid = getGridObs(data);
+    let who = '';
+    if (!grid.isAll) {
+      who = (grid.names.length > 2 ? grid.names[0] + ' 외 ' + (grid.names.length - 1) + '곳' : grid.names.join('·')) + ' ';
+    }
+    $obsNotes.forEach(function (el) {
+      el.style.display = grid.names.length ? '' : 'none';
+      el.textContent = who + '관측소 값 없음 · ' + grid.hour + '격자값 ⓘ';
+    });
   }
 
   /* ======== 데스크톱 알림 ======== */
@@ -1622,6 +1647,29 @@
     openModal(true);
   }
 
+  function openObsNoteModal() {
+    const grid = getGridObs(latestWeatherData);
+    if (!grid.names.length) return;
+    const boxStyle = 'margin-top:1rem;background:rgba(0,0,0,0.03);padding:0.8rem;border-radius:8px;font-size:0.88rem;line-height:1.7;';
+    $modalBody.innerHTML = '<div class="alert-popup-content">'
+      + '<div class="alert-criteria-item active">'
+      + '<p style="font-size:0.92rem;line-height:1.6;">관측소에서 직접 잰 값을 받지 못해, 기상청이 5km 격자 단위로 계산한 '
+      + escHtml(grid.hour) + '값으로 대신 표시하고 있습니다. 실제와 조금 다를 수 있습니다.</p>'
+      + '</div>'
+      + '<div style="' + boxStyle + '">'
+      + (grid.isAll ? '' : '<strong>해당 지역</strong><br>' + escHtml(grid.names.join(', ')) + '<br>')
+      + '<strong>대신 표시한 항목</strong><br>현재 기온, 체감온도, 풍향/풍속, 누적 강수량<br>'
+      + '<strong>영향 없는 항목</strong><br>개황, 예상 강수량, 미세먼지, 특보, 주간예보'
+      + '</div>'
+      + '<p style="margin-top:1rem;font-size:0.8rem;color:var(--text-dim);line-height:1.4;">💡 다음 수집 때 자동으로 관측소 값을 다시 요청합니다.</p>'
+      + '</div>';
+    const titleEl = document.getElementById('modal-title-text');
+    if (titleEl) titleEl.textContent = 'ℹ️ 현재 기온·바람 값 안내';
+    readmeLoaded = false;
+    openModal(true);
+  }
+
+  $obsNotes.forEach(function (el) { el.addEventListener('click', openObsNoteModal); });
   if ($apiBadge) $apiBadge.addEventListener('click', openApiStatusModal);
   if ($mApiBadge) $mApiBadge.addEventListener('click', openApiStatusModal);
 
