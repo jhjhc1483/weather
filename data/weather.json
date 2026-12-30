@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-30T11:56:45+09:00",
+  "updated_at": "2026-12-30T13:48:20+09:00",
   "base_date": "20261230",
   "date_display": "12.30",
   "day_of_week": "수",
-  "time_display": "11:56",
+  "time_display": "13:48",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -16,28 +16,28 @@
       "overview_1": "흐림",
       "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "35",
+        "pm10": "40",
         "pm10_grade": "보통",
-        "pm25": "28",
+        "pm25": "31",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "양평읍",
         "primary_station": "양평읍"
       },
       "temperature": {
-        "current": "1.2",
-        "feels_like": "1.2",
+        "current": "3.4",
+        "feels_like": "3.4",
         "min": "-7.0",
         "max": "4.0"
       },
       "wind": {
-        "direction": "남남서풍",
-        "speed": "0.3m/s"
+        "direction": "남풍",
+        "speed": "1.0m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -56,16 +56,16 @@
       "forecast_summary": "⚠️ 건조주의보 발효 중! 안전에 유의하세요."
     },
     "경산": {
-      "overview": "맑음 / 맑음",
+      "overview": "맑음 / 흐림",
       "overview_1": "맑음",
-      "overview_2": "맑음",
+      "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "33",
+        "pm10": "34",
         "pm10_grade": "좋음",
         "pm25": "20",
         "pm25_grade": "보통",
@@ -74,14 +74,14 @@
         "primary_station": "시지동"
       },
       "temperature": {
-        "current": "3.7",
-        "feels_like": "3.7",
+        "current": "6.7",
+        "feels_like": "5.8",
         "min": "-4.0",
         "max": "7.0"
       },
       "wind": {
-        "direction": "북동풍",
-        "speed": "0.6m/s"
+        "direction": "서북서풍",
+        "speed": "1.6m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -93,32 +93,32 @@
       "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 7.0℃ / 최저 -4.0℃)."
     },
     "사천": {
-      "overview": "구름많음 / 구름많음",
+      "overview": "구름많음 / 비",
       "overview_1": "구름많음",
-      "overview_2": "구름많음",
+      "overview_2": "비",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
         "pm10": "20",
         "pm10_grade": "좋음",
-        "pm25": "15",
+        "pm25": "12",
         "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "사천읍",
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "4.1",
-        "feels_like": "1.8",
+        "current": "6.6",
+        "feels_like": "5.4",
         "min": "-4.0",
-        "max": "6.0"
+        "max": "6.6"
       },
       "wind": {
-        "direction": "북동풍",
-        "speed": "2.5m/s"
+        "direction": "북풍",
+        "speed": "1.8m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -127,35 +127,35 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.0℃ / 최저 -4.0℃)."
+      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.6℃ / 최저 -4.0℃)."
     },
     "함안": {
       "overview": "흐림 / 흐림",
       "overview_1": "흐림",
       "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "37",
+        "pm10": "23",
         "pm10_grade": "좋음",
-        "pm25": "28",
+        "pm25": "17",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "가야읍",
         "primary_station": "가야읍"
       },
       "temperature": {
-        "current": "2.5",
-        "feels_like": "0.4",
+        "current": "6.2",
+        "feels_like": "6.2",
         "min": "-4.0",
         "max": "7.0"
       },
       "wind": {
-        "direction": "북북서풍",
-        "speed": "2.0m/s"
+        "direction": "남동풍",
+        "speed": "0.9m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -171,28 +171,28 @@
       "overview_1": "흐림",
       "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "32",
+        "pm10": "29",
         "pm10_grade": "좋음",
-        "pm25": "22",
+        "pm25": "18",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "성주군",
         "primary_station": "성주군"
       },
       "temperature": {
-        "current": "4.6",
-        "feels_like": "4.6",
+        "current": "6.1",
+        "feels_like": "5.3",
         "min": "-4.0",
-        "max": "6.0"
+        "max": "6.1"
       },
       "wind": {
-        "direction": "남풍",
-        "speed": "0.9m/s"
+        "direction": "북북서풍",
+        "speed": "1.4m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -201,35 +201,35 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.0℃ / 최저 -4.0℃)."
+      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.1℃ / 최저 -4.0℃)."
     },
     "세종": {
-      "overview": "구름많음 / 구름많음",
+      "overview": "구름많음 / 흐림",
       "overview_1": "구름많음",
-      "overview_2": "구름많음",
+      "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "36",
+        "pm10": "29",
         "pm10_grade": "보통",
-        "pm25": "23",
+        "pm25": "17",
         "pm25_grade": "보통",
         "is_fallback": false,
         "station_used": "아름동",
         "primary_station": "아름동"
       },
       "temperature": {
-        "current": "3.4",
-        "feels_like": "3.4",
+        "current": "6.1",
+        "feels_like": "5.2",
         "min": "-4.0",
-        "max": "6.0"
+        "max": "6.1"
       },
       "wind": {
         "direction": "동풍",
-        "speed": "1.2m/s"
+        "speed": "1.5m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -238,35 +238,35 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.0℃ / 최저 -4.0℃)."
+      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.1℃ / 최저 -4.0℃)."
     },
     "계룡": {
       "overview": "흐림 / 흐림",
       "overview_1": "흐림",
       "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "33",
+        "pm10": "32",
         "pm10_grade": "보통",
-        "pm25": "8",
-        "pm25_grade": "보통",
+        "pm25": "9",
+        "pm25_grade": "좋음",
         "is_fallback": false,
         "station_used": "엄사면",
         "primary_station": "엄사면"
       },
       "temperature": {
-        "current": "4.5",
-        "feels_like": "2.6",
+        "current": "6.1",
+        "feels_like": "4.3",
         "min": "-4.0",
-        "max": "6.0"
+        "max": "6.1"
       },
       "wind": {
-        "direction": "남남동풍",
-        "speed": "2.2m/s"
+        "direction": "남동풍",
+        "speed": "2.4m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -275,35 +275,35 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.0℃ / 최저 -4.0℃)."
+      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.1℃ / 최저 -4.0℃)."
     },
     "임실": {
       "overview": "흐림 / 흐림",
       "overview_1": "흐림",
       "overview_2": "흐림",
       "overview_labels": [
-        "금일 오전",
-        "금일 오후"
+        "금일 오후",
+        "다음날 오전"
       ],
-      "overview_slot": "AM",
+      "overview_slot": "PM",
       "dust": {
-        "pm10": "28",
+        "pm10": "10",
         "pm10_grade": "좋음",
-        "pm25": "21",
-        "pm25_grade": "보통",
+        "pm25": "-",
+        "pm25_grade": "-",
         "is_fallback": false,
         "station_used": "임실읍",
         "primary_station": "임실읍"
       },
       "temperature": {
-        "current": "4.0",
-        "feels_like": "2.7",
+        "current": "6.4",
+        "feels_like": "5.2",
         "min": "-6.0",
-        "max": "5.0"
+        "max": "6.4"
       },
       "wind": {
-        "direction": "남남동풍",
-        "speed": "1.6m/s"
+        "direction": "남풍",
+        "speed": "1.8m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -312,7 +312,7 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 5.0℃ / 최저 -6.0℃)."
+      "forecast_summary": "🧥 일교차가 크니 겉옷을 준비하세요 (최고 6.4℃ / 최저 -6.0℃)."
     }
   },
   "location_order": [
