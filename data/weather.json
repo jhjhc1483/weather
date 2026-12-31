@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01T08:26:13+09:00",
+  "updated_at": "2027-01-01T08:51:17+09:00",
   "base_date": "20270101",
   "date_display": "01.01",
   "day_of_week": "금",
-  "time_display": "08:26",
+  "time_display": "08:51",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -30,14 +30,14 @@
         "primary_station": "양평읍"
       },
       "temperature": {
-        "current": "-10.7",
-        "feels_like": "-16.5",
+        "current": "-10.0",
+        "feels_like": "-16.1",
         "min": "-15.0",
         "max": "-8.0"
       },
       "wind": {
-        "direction": "북서풍",
-        "speed": "3.1m/s"
+        "direction": "서북서풍",
+        "speed": "3.5m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -80,14 +80,14 @@
         "primary_station": "시지동"
       },
       "temperature": {
-        "current": "-6.5",
-        "feels_like": "-12.5",
+        "current": "-6.2",
+        "feels_like": "-10.7",
         "min": "-10.0",
         "max": "-3.0"
       },
       "wind": {
-        "direction": "서풍",
-        "speed": "4.2m/s"
+        "direction": "서북서풍",
+        "speed": "2.8m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -125,14 +125,14 @@
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "-4.2",
-        "feels_like": "-7.9",
+        "current": "-4.1",
+        "feels_like": "-8.0",
         "min": "-7.0",
         "max": "-1.0"
       },
       "wind": {
-        "direction": "동북동풍",
-        "speed": "2.4m/s"
+        "direction": "동풍",
+        "speed": "2.6m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -169,14 +169,14 @@
         "primary_station": "가야읍"
       },
       "temperature": {
-        "current": "-4.7",
-        "feels_like": "-11.9",
+        "current": "-4.4",
+        "feels_like": "-11.3",
         "min": "-7.0",
         "max": "-2.0"
       },
       "wind": {
         "direction": "북서풍",
-        "speed": "6.9m/s"
+        "speed": "6.4m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -185,7 +185,7 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "🧊 현재 기온 -4.7℃ 영하권 추위입니다. 따뜻하게 입으세요!"
+      "forecast_summary": "🧊 현재 기온 -4.4℃ 영하권 추위입니다. 따뜻하게 입으세요!"
     },
     "성주": {
       "overview": "맑음 / 맑음",
@@ -206,14 +206,14 @@
         "primary_station": "성주군"
       },
       "temperature": {
-        "current": "-6.8",
-        "feels_like": "-12.0",
+        "current": "-6.6",
+        "feels_like": "-13.0",
         "min": "-10.0",
         "max": "-3.0"
       },
       "wind": {
-        "direction": "북북동풍",
-        "speed": "3.3m/s"
+        "direction": "북풍",
+        "speed": "4.7m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -251,19 +251,26 @@
         "primary_station": "아름동"
       },
       "temperature": {
-        "current": "-8.3",
-        "feels_like": "-13.7",
+        "current": "-7.8",
+        "feels_like": "-12.5",
         "min": "-10.0",
         "max": "-4.0"
       },
       "wind": {
         "direction": "북서풍",
-        "speed": "3.2m/s"
+        "speed": "2.7m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
       "rain_forecast": [
+        {
+          "time_range": "08:00~09:00",
+          "amount": 2.0,
+          "ptype": "눈",
+          "snow": 1.1,
+          "snow_text": "1.1cm"
+        },
         {
           "time_range": "내일 02:00~06:00",
           "amount": 2.0,
@@ -303,14 +310,14 @@
         "primary_station": "엄사면"
       },
       "temperature": {
-        "current": "-8.4",
-        "feels_like": "-13.4",
+        "current": "-8.3",
+        "feels_like": "-14.3",
         "min": "-10.0",
         "max": "-4.0"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "2.8m/s"
+        "speed": "3.8m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -362,19 +369,26 @@
         "primary_station": "임실읍"
       },
       "temperature": {
-        "current": "-7.9",
-        "feels_like": "-11.2",
+        "current": "-7.6",
+        "feels_like": "-11.9",
         "min": "-10.0",
         "max": "-5.0"
       },
       "wind": {
         "direction": "북동풍",
-        "speed": "1.7m/s"
+        "speed": "2.4m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
       "rain_accumulated_type": null,
       "rain_forecast": [
+        {
+          "time_range": "08:00~09:00",
+          "amount": 0.5,
+          "ptype": "눈",
+          "snow": 0.2,
+          "snow_text": "1cm 미만"
+        },
         {
           "time_range": "내일 00:00~01:00",
           "amount": 0.5,
@@ -393,7 +407,7 @@
       "alerts": [],
       "hourly_rn1": {},
       "hourly_pty": {},
-      "forecast_summary": "❄️ 내일 00:00~01:00 눈 예보(예상 적설 1.6cm)! 빙판길 미끄럼에 주의하세요."
+      "forecast_summary": "❄️ 08:00~09:00 눈 예보(예상 적설 1.8cm)! 빙판길 미끄럼에 주의하세요."
     }
   },
   "location_order": [
