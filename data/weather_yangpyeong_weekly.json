@@ -1,35 +1,22 @@
 {
-  "updated_at": "2026-12-31T18:47:11+09:00",
+  "updated_at": "2027-01-01T03:02:52+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
       "label": "오늘",
-      "date_display": "12.31 (목)",
-      "overview": "흐리고 눈",
-      "temperature": {
-        "min": "-8.0",
-        "max": "4.0"
-      },
-      "wind": {
-        "direction": "북서풍",
-        "speed": "2.1m/s"
-      }
-    },
-    {
-      "label": "내일",
       "date_display": "01.01 (금)",
       "overview": "맑음",
       "temperature": {
         "min": "-15.0",
-        "max": "-8.0"
+        "max": "-9.0"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "3.9m/s"
+        "speed": "3.4m/s"
       }
     },
     {
-      "label": "모레",
+      "label": "내일",
       "date_display": "01.02 (토)",
       "overview": "맑음",
       "temperature": {
@@ -38,37 +25,37 @@
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "2.9m/s"
+        "speed": "2.5m/s"
       }
     },
     {
-      "label": "3일후",
+      "label": "모레",
       "date_display": "01.03 (일)",
       "overview": "맑음",
       "temperature": {
-        "min": "-14.0",
+        "min": "-13.0",
         "max": "-3.0"
       },
       "wind": {
         "direction": "서남서풍",
-        "speed": "1.9m/s"
+        "speed": "1.6m/s"
+      }
+    },
+    {
+      "label": "3일후",
+      "date_display": "01.04 (월)",
+      "overview": "맑음",
+      "temperature": {
+        "min": "-10.0",
+        "max": "-3.0"
+      },
+      "wind": {
+        "direction": "남남서풍",
+        "speed": "1.2m/s"
       }
     },
     {
       "label": "4일후",
-      "date_display": "01.04 (월)",
-      "overview": "-",
-      "temperature": {
-        "min": "-10.0",
-        "max": "-4.0"
-      },
-      "wind": {
-        "direction": "남남동풍",
-        "speed": "1.3m/s"
-      }
-    },
-    {
-      "label": "5일후",
       "date_display": "01.05 (화)",
       "overview": "맑음",
       "temperature": {
@@ -81,12 +68,25 @@
       }
     },
     {
-      "label": "6일후",
+      "label": "5일후",
       "date_display": "01.06 (수)",
       "overview": "맑음",
       "temperature": {
         "min": "-9.0",
         "max": "-4.0"
+      },
+      "wind": {
+        "direction": "-",
+        "speed": "-"
+      }
+    },
+    {
+      "label": "6일후",
+      "date_display": "01.07 (목)",
+      "overview": "맑음",
+      "temperature": {
+        "min": "-11.0",
+        "max": "-2.0"
       },
       "wind": {
         "direction": "-",
