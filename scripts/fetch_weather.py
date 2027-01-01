@@ -75,9 +75,19 @@ BASE_AIR = "https://apis.data.go.kr/B552584/ArpltnInforInqireSvc"
 BASE_ALERT = "https://apis.data.go.kr/1360000/WthrWrnInfoService"
 BASE_MID = "https://apis.data.go.kr/1360000/MidFcstInfoService"
 
-# 양평 주간예보용 중기예보 구역 (AWS 202 양평의 FCT_ID 기준)
-YP_MID_TA_REG = '11B20503'    # 중기기온: 양평
-YP_MID_LAND_REG = '11B00000'  # 중기육상: 서울·인천·경기도
+# 주간예보용 중기예보 구역: (중기기온 = 시·군, 중기육상 = 광역)
+#   11B00000 서울·인천·경기 · 11C20000 대전·세종·충남 · 11F10000 전북 · 11H10000 대구·경북 · 11H20000 부산·울산·경남
+MID_REGIONS = {
+    '양평': ('11B20503', '11B00000'),
+    '경산': ('11H10703', '11H10000'),
+    '사천': ('11H20402', '11H20000'),
+    '함안': ('11H20603', '11H20000'),
+    '성주': ('11H10605', '11H10000'),
+    '세종': ('11C20404', '11C20000'),
+    '계룡': ('11C20403', '11C20000'),
+    '임실': ('11F10402', '11F10000'),
+}
+HOURLY_HOURS = 36   # 시간대별 예보 저장 시간. 화면은 24시간만 쓰고, 나머지는 갱신이 늦어질 때를 위한 여유분
 
 REQUEST_HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 weather-dashboard/2.0',
@@ -525,6 +535,7 @@ def fetch_hub_observations(stn_ids):
     return obs
 
 def fetch_dust_alerts():
+    """미세먼지 경보 → (지역별 경보, 확인 성공 여부)"""
     alerts_by_loc = {ln: [] for ln in LOCATIONS}
     data = safe_api_get("https://apis.data.go.kr/B552584/UlfptcaAlarmInqireSvc/getUlfptcaAlarmInfo", {
         'returnType': 'json', 'year': str(datetime.now(KST).year),
@@ -532,9 +543,9 @@ def fetch_dust_alerts():
     }, service_name='에어코리아 미세먼지경보')
 
     if not data:
-        return alerts_by_loc
+        return alerts_by_loc, False
     try:
-        items = data.get('response', {}).get('body', {}).get('items', [])
+        items = ((data.get('response') or {}).get('body') or {}).get('items') or []
         for item in items:
             clear_date = str(item.get('clearDate', '') or '').strip()
             if clear_date and clear_date not in ('None', '-'):
@@ -555,11 +566,13 @@ def fetch_dust_alerts():
                         'name': alert_name, 'status': '발효중', 'effective_time': '',
                         'is_new': False, 'value': str(item.get('issueVal', '') or '').strip()
                     })
-    except Exception:
-        pass
-    return alerts_by_loc
+    except Exception as e:
+        log_api_failure('에어코리아 미세먼지경보', f"응답 해석 실패 ({type(e).__name__})")
+        return {ln: [] for ln in LOCATIONS}, False
+    return alerts_by_loc, True
 
 def fetch_alerts():
+    """기상특보 → (지역별 특보, 확인 성공 여부)"""
     alerts_by_loc = {ln: [] for ln in LOCATIONS}
     now = datetime.now(KST)
     today_str = now.strftime('%Y%m%d')
@@ -578,11 +591,11 @@ def fetch_alerts():
     }, service_name='기상청 기상특보')
 
     if not data:
-        return alerts_by_loc
+        return alerts_by_loc, False
     try:
-        items = data.get('response', {}).get('body', {}).get('items', {}).get('item', [])
+        items = (((data.get('response') or {}).get('body') or {}).get('items') or {}).get('item') or []
         if isinstance(items, dict): items = [items]
-        if not items: return alerts_by_loc
+        if not items: return alerts_by_loc, True
 
         latest_item = max(items, key=lambda it: str(it.get('tmFc', '')))
         t6_text = (latest_item.get('t6', '') or '').replace('\r', '')
@@ -596,9 +609,41 @@ def fetch_alerts():
                             alerts_by_loc[loc_name].append({
                                 'name': at, 'status': '발효중', 'effective_time': '', 'is_new': False
                             })
-    except Exception:
-        pass
-    return alerts_by_loc
+    except Exception as e:
+        log_api_failure('기상청 기상특보', f"응답 해석 실패 ({type(e).__name__})")
+        return {ln: [] for ln in LOCATIONS}, False
+    return alerts_by_loc, True
+
+def combine_alerts(fetched, existing_data, now_iso):
+    """기상특보와 미세먼지 경보를 합친다 → (지역별 특보, 확인 상태)
+    확인에 실패하면 해제됐는지 알 수 없으므로, 이전 특보에 마지막 확인 시각(checked_at)을 붙여 남긴다.
+    fetched: {'weather' 또는 'dust': (지역별 특보, 확인 성공 여부)}"""
+    prev = existing_data or {}
+    combined = {name: [] for name in LOCATION_ORDER}
+    check = {}
+    for kind, (by_loc, ok) in fetched.items():
+        prev_checked = (prev.get('alert_check') or {}).get(kind) or {}
+        checked_at = now_iso if ok else prev_checked.get('checked_at') or prev.get('updated_at')
+        check[kind] = {'ok': ok, 'checked_at': checked_at}
+        for name in LOCATION_ORDER:
+            if ok:
+                found = by_loc.get(name, [])
+            else:
+                kept = ((prev.get('locations') or {}).get(name) or {}).get('alerts') or []
+                found = [{**a, 'checked_at': checked_at} for a in kept
+                         if isinstance(a, dict) and is_dust_alert(a) == (kind == 'dust')]
+            names = {a.get('name') for a in combined[name]}
+            combined[name] += [a for a in found if a.get('name') not in names]
+    return combined, check
+
+def is_dust_alert(alert):
+    name = alert.get('name', '')
+    return 'PM' in name or '미세먼지' in name
+
+def short_time(iso, today_iso):
+    """'2027-01-02T06:03:…' → '06:03' (오늘이 아니면 '01.01 06:03')"""
+    day = '' if iso[:10] == today_iso[:10] else iso[5:10].replace('-', '.') + ' '
+    return day + iso[11:16]
 
 # ============================================================
 # 데이터 결합 및 개황 처리
@@ -650,12 +695,16 @@ def generate_forecast_summary(loc_name, data):
     overview = data.get('overview', '-')
 
     if alerts:
-        anames = [a.get('name', '') for a in alerts if isinstance(a, dict) and a.get('name')]
+        named = [a for a in alerts if isinstance(a, dict) and a.get('name')]
+        anames = [a['name'] for a in named if not a.get('checked_at')]
         if anames:
             astr = ", ".join(anames[:2])
             if any('PM' in a for a in anames):
                 return f"😷 {astr} 발효 중! 마스크를 꼭 착용하세요."
             return f"⚠️ {astr} 발효 중! 안전에 유의하세요."
+        if named:
+            when = short_time(named[0]['checked_at'], datetime.now(KST).isoformat())
+            return f"⚠️ {when}에 {', '.join(a['name'] for a in named[:2])} 발효 중이었어요. 지금은 확인하지 못했습니다."
 
     if rain_fcst:
         snow_items = [item for item in rain_fcst if item.get('snow', 0) > 0]
@@ -701,12 +750,16 @@ def generate_forecast_summary(loc_name, data):
 # ============================================================
 # 지역별 수집 및 데이터 결합 (Fallback 강화)
 # ============================================================
-def process_location(name, cfg, now, today_str, alerts_data, hub_future, dust_future, existing_loc=None, existing_base_date=None):
+def process_location(name, cfg, now, today_str, alerts_data, hub_future, dust_future, existing_loc=None, existing_data=None):
+    """지역 1곳 수집 → (weather.json 항목, (초단기예보, 7일치 단기예보))"""
     nx, ny = cfg['nx'], cfg['ny']
+    existing_base_date = (existing_data or {}).get('base_date')
+    tomorrow_str = (now.date() + timedelta(days=1)).strftime('%Y%m%d')
 
     ncst = fetch_ncst(nx, ny, now)
     u_items = fetch_ultra_fcst(nx, ny, now)
-    v_items = fetch_vilage_fcst(nx, ny, now, today_str)
+    v_all = fetch_vilage_fcst(nx, ny, now, today_str, max_days=6)   # 주간예보까지 한 번에 받는다
+    v_items = [it for it in v_all if it['fcstDate'] <= tomorrow_str]
     air = dust_future.result().get(name) or {
         'pm10': '-', 'pm10_grade': '-', 'pm25': '-', 'pm25_grade': '-',
         'is_fallback': False, 'station_used': cfg['station'], 'primary_station': cfg['station']}
@@ -790,7 +843,6 @@ def process_location(name, cfg, now, today_str, alerts_data, hub_future, dust_fu
                 pass
 
     # 2. 일일 예상 강수량 (현재 시각 ~ 다음날 9시까지) 집계
-    tomorrow_str = (now.date() + timedelta(days=1)).strftime('%Y%m%d')
     hourly_rain = {}
 
     # 초단기예보(RN1) 반영
@@ -943,7 +995,9 @@ def process_location(name, cfg, now, today_str, alerts_data, hub_future, dust_fu
             loc_res['temperature'] = existing_loc['temperature']
             loc_res['grid_obs_hour'] = existing_loc.get('grid_obs_hour')
         if loc_res['dust']['pm10'] == '-' and existing_loc.get('dust', {}).get('pm10') not in ('-', None):
-            loc_res['dust'] = existing_loc['dust']
+            # 언제 받은 값인지 화면에 표시하도록 처음 받은 시각을 함께 남긴다
+            old = existing_loc['dust']
+            loc_res['dust'] = {**old, 'received_at': old.get('received_at') or (existing_data or {}).get('updated_at')}
         # 단기예보를 못 받으면 개황이 '맑음', 예상 강수가 '없음'으로 잘못 표시되므로 오늘 받아둔 예보를 유지
         if not v_items and existing_base_date == today_str:
             for k in ('overview', 'overview_1', 'overview_2', 'overview_labels', 'overview_slot', 'rain_forecast'):
@@ -953,7 +1007,7 @@ def process_location(name, cfg, now, today_str, alerts_data, hub_future, dust_fu
                 loc_res['temperature'][k] = existing_loc.get('temperature', {}).get(k, '-')
 
     loc_res['forecast_summary'] = generate_forecast_summary(name, loc_res)
-    return loc_res
+    return loc_res, (u_items, v_all)
 
 def get_mid_tmfc_candidates(now):
     """중기예보 발표시각(06시/18시) 후보 — 최신순 2개"""
@@ -1059,22 +1113,18 @@ def _mid_term_day(target_date, ta_base, ta, land_base, land):
             res['overview'] = land[f'wf{n}']
     return res
 
-def fetch_yangpyeong_weekly_data(now, today_str):
-    """양평 7일 예보: 단기예보(약 4~5일) + 중기예보(그 이후). 자료가 없는 칸은 '-'"""
-    cfg = LOCATIONS.get('양평', {'nx': 70, 'ny': 126})
-    v_items = fetch_vilage_fcst(cfg['nx'], cfg['ny'], now, today_str, max_days=6)
-    if not v_items:
-        raise RuntimeError('단기예보 응답 없음 — 기존 주간예보 유지')
-    ta_base, ta = fetch_mid_fcst('getMidTa', YP_MID_TA_REG, now)
-    land_base, land = fetch_mid_fcst('getMidLandFcst', YP_MID_LAND_REG, now)
-
+def build_weekly(now, v_items, mid_ta, mid_land, previous):
+    """7일 예보: 단기예보(약 4일) + 중기예보(그 이후). 못 받은 칸은 이전 예보의 같은 날짜 값, 그것도 없으면 '-'"""
+    ta_base, ta = mid_ta
+    land_base, land = mid_land
     weekday_kr = ['월', '화', '수', '목', '금', '토', '일']
-    weekly_list = []
+    prev_days = {d.get('date'): d for d in previous}
+    weekly = []
 
     for i in range(7):
         target_date = now.date() + timedelta(days=i)
         dt_str = target_date.strftime('%Y%m%d')
-        label = "오늘" if i == 0 else ("내일" if i == 1 else ("모레" if i == 2 else f"{i}일후"))
+        prev = prev_days.get(target_date.isoformat(), {})
 
         s = _short_term_day([it for it in v_items if it.get('fcstDate') == dt_str])
         m = _mid_term_day(target_date, ta_base, ta, land_base, land)
@@ -1084,26 +1134,80 @@ def fetch_yangpyeong_weekly_data(now, today_str):
             min_v, max_v = s.get('min'), s.get('max')
         else:
             min_v, max_v = m.get('min'), m.get('max')
+        prev_temp = prev.get('temperature', {})
 
-        weekly_list.append({
-            'label': label,
+        weekly.append({
+            'date': target_date.isoformat(),
             'date_display': f"{target_date.strftime('%m.%d')} ({weekday_kr[target_date.weekday()]})",
-            'overview': s.get('overview') or m.get('overview') or '-',
+            'overview': s.get('overview') or m.get('overview') or prev.get('overview', '-'),
             'temperature': {
-                'min': f"{min_v:.1f}" if min_v is not None else '-',
-                'max': f"{max_v:.1f}" if max_v is not None else '-',
+                'min': f"{min_v:.1f}" if min_v is not None else prev_temp.get('min', '-'),
+                'max': f"{max_v:.1f}" if max_v is not None else prev_temp.get('max', '-'),
             },
             'wind': {
                 'direction': s.get('wind_dir', '-'),
                 'speed': f"{s['wind_spd']:.1f}m/s" if 'wind_spd' in s else '-',
             },
         })
+    return weekly
 
-    return {
-        'updated_at': now.strftime('%Y-%m-%dT%H:%M:%S+09:00'),
-        'location': '양평',
-        'weekly_forecast': weekly_list
-    }
+def build_hourly(now, u_items, v_items):
+    """다음 시각부터 HOURLY_HOURS 시간의 기온·하늘상태·강수확률. 초단기예보(약 6시간)가 있으면 그 값이 우선"""
+    def _by_hour(items):
+        out = {}
+        for it in items:
+            out.setdefault((it.get('fcstDate'), it.get('fcstTime', '')[:2]), {}).setdefault(it.get('category'), it.get('fcstValue'))
+        return out
+    def _num(v):
+        try:
+            f = float(v)
+        except (ValueError, TypeError):
+            return None
+        return int(round(f)) if abs(f) < 900 else None     # ±900 이상은 결측
+
+    ultra, vilage = _by_hour(u_items), _by_hour(v_items)
+    hourly = []
+    for i in range(1, HOURLY_HOURS + 1):
+        t = now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=i)
+        key = (t.strftime('%Y%m%d'), t.strftime('%H'))
+        u, v = ultra.get(key, {}), vilage.get(key, {})
+        temp = _num(u.get('T1H'))
+        if temp is None:
+            temp = _num(v.get('TMP'))
+        if temp is None:
+            continue
+        pop = _num(v.get('POP'))
+        # 강수확률은 단기예보에만 있다. 더 최신인 초단기예보와 비·눈 여부가 다르면 맞지 않는 확률이므로 비운다
+        if 'PTY' in u and bool(_num(u['PTY'])) != bool(_num(v.get('PTY'))):
+            pop = None
+        hourly.append({
+            'time': t.strftime('%Y-%m-%dT%H'),
+            'temp': temp,
+            'overview': sky_pty_to_text(u.get('SKY', v.get('SKY')), u.get('PTY', v.get('PTY'))),
+            'pop': pop,
+        })
+    return hourly
+
+def build_detail(now, forecasts, existing):
+    """지역별 시간대별·주간 예보 (weather_detail.json). 단기예보를 못 받은 지역은 기존 예보를 유지한다.
+    forecasts: {지역명: (초단기예보, 7일치 단기예보)}"""
+    previous = existing.get('locations') or {}
+    names = [n for n in LOCATION_ORDER if forecasts.get(n, ([], []))[1]]
+    with ThreadPoolExecutor(max_workers=len(LOCATION_ORDER)) as ex:
+        mid_ta = {n: ex.submit(fetch_mid_fcst, 'getMidTa', MID_REGIONS[n][0], now) for n in names}
+        mid_land = {reg: ex.submit(fetch_mid_fcst, 'getMidLandFcst', reg, now) for reg in {MID_REGIONS[n][1] for n in names}}
+
+    locations = {n: previous[n] for n in LOCATION_ORDER if n in previous}
+    for n in names:
+        u_items, v_items = forecasts[n]
+        locations[n] = {
+            'hourly': build_hourly(now, u_items, v_items),
+            'weekly': build_weekly(now, v_items, mid_ta[n].result(), mid_land[MID_REGIONS[n][1]].result(),
+                                   previous.get(n, {}).get('weekly', [])),
+        }
+    no_mid = [n for n in names if not (mid_ta[n].result()[0] and mid_land[MID_REGIONS[n][1]].result()[0])]
+    print(f"  [상세예보] {len(names)}/{len(LOCATION_ORDER)}개 지역 갱신 (중기예보 못 받음: {', '.join(no_mid) or '없음'})")
+    return {'updated_at': now.strftime('%Y-%m-%dT%H:%M:%S+09:00'), 'locations': locations}
 
 # ============================================================
 # 메인 실행
@@ -1141,30 +1245,23 @@ def main():
     with ThreadPoolExecutor(max_workers=2) as alert_exec:
         f_alerts = alert_exec.submit(fetch_alerts)
         f_dust = alert_exec.submit(fetch_dust_alerts)
-        alerts = f_alerts.result()
-        dust_alerts = f_dust.result()
-
-    combined_alerts = {}
-    for name in LOCATION_ORDER:
-        loc_a = list(alerts.get(name, []))
-        for da in dust_alerts.get(name, []):
-            if not any(a.get('name') == da.get('name') for a in loc_a):
-                loc_a.append(da)
-        combined_alerts[name] = loc_a
+        fetched_alerts = {'weather': f_alerts.result(), 'dust': f_dust.result()}
+    updated_at_str = now.strftime('%Y-%m-%dT%H:%M:%S+09:00')
+    combined_alerts, alert_check = combine_alerts(fetched_alerts, existing_data, updated_at_str)
 
     # 8개 지역 초고속 병렬 수집 (Concurrent Execution)
     locations_data = {}
-    existing_base_date = existing_data.get('base_date') if existing_data else None
+    forecasts = {}
     def _fetch_single_location(name):
         cfg = LOCATIONS[name]
         existing_loc = existing_data.get('locations', {}).get(name) if existing_data else None
         try:
-            res = process_location(name, cfg, now, today_str, combined_alerts, hub_future, dust_future, existing_loc, existing_base_date)
+            res, forecasts[name] = process_location(name, cfg, now, today_str, combined_alerts, hub_future, dust_future, existing_loc, existing_data)
             return name, res
         except Exception as e:
             print(f"  [{name}] 수집 오류: {e}")
             if existing_loc:
-                return name, existing_loc
+                return name, {**existing_loc, 'alerts': combined_alerts[name]}
             return name, {
                 'overview': '-', 'dust': {'pm10': '-', 'pm10_grade': '-', 'pm25': '-', 'pm25_grade': '-'},
                 'temperature': {'current': '-', 'feels_like': '-', 'min': '-', 'max': '-'},
@@ -1200,7 +1297,6 @@ def main():
     date_disp = now.strftime('%m.%d')
     day_week = ['월', '화', '수', '목', '금', '토', '일'][now.weekday()]
     time_disp = now.strftime('%H:%M')
-    updated_at_str = now.strftime('%Y-%m-%dT%H:%M:%S+09:00')
 
     if api_code == "ERROR" and existing_data:
         base_date = existing_data.get('base_date', base_date)
@@ -1209,6 +1305,7 @@ def main():
         time_disp = existing_data.get('time_display', time_disp)
         updated_at_str = existing_data.get('updated_at', updated_at_str)
         locations_data = existing_data.get('locations') or locations_data
+        alert_check = existing_data.get('alert_check') or alert_check
 
     result = {
         'updated_at': updated_at_str,
@@ -1222,6 +1319,7 @@ def main():
             'failed_services': failed_svcs,
             'degraded_services': []
         },
+        'alert_check': alert_check,
         'locations': locations_data,
         'location_order': LOCATION_ORDER,
     }
@@ -1230,15 +1328,19 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
     print(f"[SUCCESS] weather.json 저장 완료 ({os.path.getsize(out_path)} bytes)")
 
-    # 양평 주간예보 저장
+    # 시간대별·주간 예보 저장
     try:
-        yp_weekly = fetch_yangpyeong_weekly_data(now, today_str)
-        yp_path = os.path.join(out_dir, 'weather_yangpyeong_weekly.json')
-        with open(yp_path, 'w', encoding='utf-8') as f:
-            json.dump(yp_weekly, f, ensure_ascii=False, indent=2)
-        print(f"[SUCCESS] weather_yangpyeong_weekly.json 저장 완료")
+        detail_path = os.path.join(out_dir, 'weather_detail.json')
+        existing_detail = {}
+        if os.path.exists(detail_path):
+            with open(detail_path, 'r', encoding='utf-8') as f:
+                existing_detail = json.load(f)
+        detail = build_detail(now, forecasts, existing_detail)
+        with open(detail_path, 'w', encoding='utf-8') as f:
+            json.dump(detail, f, ensure_ascii=False, separators=(',', ':'))
+        print(f"[SUCCESS] weather_detail.json 저장 완료 ({os.path.getsize(detail_path)} bytes)")
     except Exception as e:
-        print(f"[WARNING] 양평 주간예보 수집 실패: {e}")
+        print(f"[WARNING] 시간대별·주간 예보 저장 실패: {e}")
 
     # API 실시간 진단 실행 및 결과 저장
     try:
