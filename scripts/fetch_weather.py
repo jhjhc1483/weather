@@ -421,20 +421,20 @@ def _hub_num(v):
         return None
 
 def _request_hub(stn, hub_deadline):
-    """허브 1회 호출 → {지점번호: 관측값}. stn='0'이면 전체 지점. 실패하면 빈 dict."""
+    """허브 1회 호출 → {지점번호: 관측값}. stn='0'이면 전체 지점. 응답을 못 받으면 None."""
     remaining = hub_deadline - time.monotonic()
     if remaining <= 0:
-        return {}
+        return None
     try:
         resp = session.get(KMA_HUB_URL, headers=REQUEST_HEADERS,
                            params={'stn': stn, 'disp': '1', 'help': '0', 'authKey': KMA_API_HUB_KEY},
                            timeout=tuple(min(t, remaining) for t in CALL_TIMEOUT))
     except requests.RequestException as e:
         log_api_failure('기상청 API 허브', type(e).__name__)
-        return {}
+        return None
     if resp.status_code != 200:
         log_api_failure('기상청 API 허브', f"HTTP {resp.status_code}")
-        return {}
+        return None
 
     rows = {}
     for line in resp.content.decode('euc-kr', 'replace').splitlines():
@@ -453,7 +453,8 @@ def _request_hub(stn, hub_deadline):
     return rows
 
 def fetch_hub_observations(stn_ids):
-    """관측소 실측값 수집. 전체 지점을 1건으로 받고, 빠진 지점은 제한시간까지 다시 요청한다."""
+    """관측소 실측값 수집. 전체 지점을 1건으로 받고, 응답이 없으면 같은 요청을 제한시간까지 반복한다.
+    응답은 왔는데 빠진 지점이 있을 때만 그 지점을 개별 요청한다."""
     if not KMA_API_HUB_KEY:
         return {}
     started = time.monotonic()
@@ -461,6 +462,7 @@ def fetch_hub_observations(stn_ids):
     obs = {}
     answered = set()     # 개별 요청에 응답한 지점 (기온이 결측이어도 더 요청하지 않음)
     attempt = 0
+    use_batch = True
     while True:
         missing = [s for s in stn_ids if s not in answered and obs.get(s, {}).get('temp') is None]
         if not missing:
@@ -470,14 +472,17 @@ def fetch_hub_observations(stn_ids):
                 break
             time.sleep(HUB_RETRY_WAIT)
         attempt += 1
-        if attempt % 2:
+        if use_batch:
             rows = _request_hub('0', hub_deadline)
+            use_batch = rows is None
+            rows = rows or {}
         else:
             rows = {}
             with ThreadPoolExecutor(max_workers=HUB_WORKERS) as ex:
                 for r in ex.map(lambda s: _request_hub(s, hub_deadline), missing):
-                    rows.update(r)
+                    rows.update(r or {})
             answered.update(s for s in missing if s in rows)
+            use_batch = True
         for s in missing:
             if s in rows:
                 obs[s] = rows[s]
