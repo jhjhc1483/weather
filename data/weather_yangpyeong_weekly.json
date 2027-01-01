@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T10:17:33+09:00",
+  "updated_at": "2027-01-01T16:26:10+09:00",
   "location": "양평",
   "weekly_forecast": [
     {
@@ -25,7 +25,7 @@
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "2.3m/s"
+        "speed": "2.1m/s"
       }
     },
     {
@@ -38,7 +38,7 @@
       },
       "wind": {
         "direction": "서남서풍",
-        "speed": "1.4m/s"
+        "speed": "1.2m/s"
       }
     },
     {
