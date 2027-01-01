@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01T16:26:10+09:00",
+  "updated_at": "2027-01-01T16:31:06+09:00",
   "base_date": "20270101",
   "date_display": "01.01",
   "day_of_week": "금",
-  "time_display": "16:26",
+  "time_display": "16:31",
   "api_status": {
     "code": "OK",
     "message": "공공데이터포털 API 수집 정상 완료",
@@ -31,13 +31,13 @@
       },
       "temperature": {
         "current": "-5.5",
-        "feels_like": "-10.5",
+        "feels_like": "-10.4",
         "min": "-15.0",
         "max": "-5.5"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "3.4m/s"
+        "speed": "3.3m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -80,14 +80,14 @@
         "primary_station": "시지동"
       },
       "temperature": {
-        "current": "-1.6",
-        "feels_like": "-5.7",
+        "current": "-1.7",
+        "feels_like": "-6.2",
         "min": "-10.0",
-        "max": "-1.6"
+        "max": "-1.7"
       },
       "wind": {
         "direction": "서북서풍",
-        "speed": "3.3m/s"
+        "speed": "3.7m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -125,14 +125,14 @@
         "primary_station": "사천읍"
       },
       "temperature": {
-        "current": "0.6",
-        "feels_like": "-1.9",
+        "current": "0.4",
+        "feels_like": "-2.9",
         "min": "-7.0",
-        "max": "0.6"
+        "max": "0.4"
       },
       "wind": {
-        "direction": "서풍",
-        "speed": "2.1m/s"
+        "direction": "서북서풍",
+        "speed": "2.9m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -206,14 +206,14 @@
         "primary_station": "성주군"
       },
       "temperature": {
-        "current": "-1.9",
-        "feels_like": "-5.9",
+        "current": "-1.8",
+        "feels_like": "-6.1",
         "min": "-10.0",
-        "max": "-1.9"
+        "max": "-1.8"
       },
       "wind": {
-        "direction": "북서풍",
-        "speed": "3.1m/s"
+        "direction": "서북서풍",
+        "speed": "3.5m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -252,13 +252,13 @@
       },
       "temperature": {
         "current": "-4.4",
-        "feels_like": "-9.3",
+        "feels_like": "-8.3",
         "min": "-10.0",
         "max": "-4.0"
       },
       "wind": {
         "direction": "북서풍",
-        "speed": "3.5m/s"
+        "speed": "2.5m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -304,13 +304,13 @@
       },
       "temperature": {
         "current": "-4.0",
-        "feels_like": "-8.5",
+        "feels_like": "-8.4",
         "min": "-10.0",
         "max": "-4.0"
       },
       "wind": {
-        "direction": "서북서풍",
-        "speed": "3.2m/s"
+        "direction": "서풍",
+        "speed": "3.1m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
@@ -363,13 +363,13 @@
       },
       "temperature": {
         "current": "-3.9",
-        "feels_like": "-7.8",
+        "feels_like": "-7.3",
         "min": "-10.0",
         "max": "-3.9"
       },
       "wind": {
-        "direction": "북풍",
-        "speed": "2.6m/s"
+        "direction": "북북동풍",
+        "speed": "2.2m/s"
       },
       "grid_obs_hour": null,
       "rain_accumulated": 0.0,
