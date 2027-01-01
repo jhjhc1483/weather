@@ -97,16 +97,17 @@ RETRY_STATUS = {500, 502, 503, 504, 520, 522, 524}
 TIME_BUDGET = 90.0
 _deadline = float('inf')     # main() 시작 시 설정
 
-def http_get(url, params):
+def http_get(url, params, attempts=None, timeout=None, deadline=None):
     """제한시간 안에서만 재시도하는 GET. 끝내 실패하면 requests 예외를 던진다."""
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        remaining = _deadline - time.monotonic()
+    attempts = attempts or MAX_ATTEMPTS
+    for attempt in range(1, attempts + 1):
+        remaining = (deadline or _deadline) - time.monotonic()
         if remaining <= 0:
             raise requests.Timeout('전체 수집 제한시간 초과')
-        is_last = attempt == MAX_ATTEMPTS
+        is_last = attempt == attempts
         try:
             resp = session.get(url, params=params, headers=REQUEST_HEADERS,
-                               timeout=tuple(min(t, remaining) for t in CALL_TIMEOUT))
+                               timeout=tuple(min(t, remaining) for t in (timeout or CALL_TIMEOUT)))
             if resp.status_code not in RETRY_STATUS or is_last:
                 return resp
         except (requests.Timeout, requests.ConnectionError):
@@ -132,13 +133,13 @@ def record_stat(service_name, is_ok):
 # ============================================================
 # API 호출 코어 헬퍼
 # ============================================================
-def safe_api_get(url, params, service_name=None):
+def safe_api_get(url, params, service_name=None, **http_opts):
     req_params = {'serviceKey': API_KEY}
     req_params.update(params)
 
     label = service_name or url.rsplit('/', 1)[-1]
     try:
-        resp = http_get(url, req_params)
+        resp = http_get(url, req_params, **http_opts)
         if resp.status_code != 200:
             log_api_failure(label, f"HTTP {resp.status_code}")
             record_stat(service_name, False)
@@ -370,43 +371,73 @@ def fetch_vilage_fcst(nx, ny, now_time, today_str, max_days=1):
     wanted = {(now_time.date() + timedelta(days=d)).strftime('%Y%m%d') for d in range(max_days + 1)}
     return [i for i in items if i.get('fcstDate') in wanted]
 
-def fetch_air(station, fallback_station=None):
-    def _query(st):
-        data = safe_api_get(f"{BASE_AIR}/getMsrstnAcctoRltmMesureDnsty", {
-            'returnType': 'json', 'stationName': st,
-            'dataTerm': 'DAILY', 'ver': '1.3', 'numOfRows': '1'
-        }, service_name='에어코리아 미세먼지')
-        if not data:
-            return None
-        try:
-            items = data['response']['body']['items']
-            if items:
-                it = items[0]
-                p10 = it.get('pm10Value')
-                p25 = it.get('pm25Value')
-                if p10 is not None and p10 not in ('-', ''):
-                    return {
-                        'pm10': str(p10),
-                        'pm10_grade': calc_pm_grade(p10, it.get('pm10Grade', ''), is_pm25=False),
-                        'pm25': str(p25) if p25 is not None else '-',
-                        'pm25_grade': calc_pm_grade(p25, it.get('pm25Grade', ''), is_pm25=True)
-                    }
-        except (KeyError, TypeError):
-            pass
+DUST_BUDGET = 60.0          # 미세먼지 재시도에 쓰는 최대 시간(초)
+DUST_TIMEOUT = (5.0, 5.0)   # 정상이면 99%가 2초 안에 응답하므로 짧게 끊고 다시 요청한다
+DUST_RETRY_WAIT = 2.0
+
+def _request_dust(station, dust_deadline):
+    """측정소 1곳 호출 → 측정값. 점검 등으로 값이 없으면 {}, 응답을 못 받으면 None."""
+    if dust_deadline <= time.monotonic():
         return None
+    data = safe_api_get(f"{BASE_AIR}/getMsrstnAcctoRltmMesureDnsty", {
+        'returnType': 'json', 'stationName': station,
+        'dataTerm': 'DAILY', 'ver': '1.3', 'numOfRows': '1'
+    }, service_name='에어코리아 미세먼지', attempts=1, timeout=DUST_TIMEOUT, deadline=dust_deadline)
+    if not data:
+        return None
+    try:
+        it = data['response']['body']['items'][0]
+        p10, p25 = it.get('pm10Value'), it.get('pm25Value')
+    except (KeyError, TypeError, IndexError, AttributeError):
+        return {}
+    if p10 in (None, '-', ''):
+        return {}
+    return {
+        'pm10': str(p10),
+        'pm10_grade': calc_pm_grade(p10, it.get('pm10Grade', ''), is_pm25=False),
+        'pm25': str(p25) if p25 is not None else '-',
+        'pm25_grade': calc_pm_grade(p25, it.get('pm25Grade', ''), is_pm25=True)
+    }
 
-    res = _query(station)
-    if res:
-        res.update({'is_fallback': False, 'station_used': station, 'primary_station': station})
-        return res
-    if fallback_station:
-        res = _query(fallback_station)
+def fetch_dust_observations():
+    """지역별 미세먼지 수집 → {지역명: 측정값}. 응답을 못 받은 지역만 제한시간까지 다시 요청한다."""
+    started = time.monotonic()
+    dust_deadline = min(_deadline, started + DUST_BUDGET)
+    result = {}
+    no_value = set()     # 1차 측정소가 점검 등으로 값이 없는 지역 → 예비 측정소만 요청
+
+    def _collect(name, attempt):
+        station, fallback = LOCATIONS[name]['station'], LOCATIONS[name].get('fallback_station')
+        # 응답이 없으면 1차 측정소를 먼저 재시도하고, 3회차부터는 예비 측정소와 번갈아 요청
+        if name not in no_value and not (fallback and attempt >= 3 and attempt % 2):
+            res = _request_dust(station, dust_deadline)
+            if res != {}:
+                return res and {**res, 'is_fallback': False, 'station_used': station, 'primary_station': station}
+            no_value.add(name)
+        res = _request_dust(fallback, dust_deadline) if fallback else {}
         if res:
-            res.update({'is_fallback': True, 'station_used': fallback_station, 'primary_station': station})
-            return res
+            return {**res, 'is_fallback': True, 'station_used': fallback, 'primary_station': station}
+        return {} if res == {} and name in no_value else None
 
-    return {'pm10': '-', 'pm10_grade': '-', 'pm25': '-', 'pm25_grade': '-',
-            'is_fallback': False, 'station_used': station, 'primary_station': station}
+    attempt = 0
+    missing = list(LOCATIONS)
+    while missing:
+        if attempt:
+            if dust_deadline - time.monotonic() <= DUST_RETRY_WAIT:
+                break
+            time.sleep(DUST_RETRY_WAIT)
+        attempt += 1
+        with ThreadPoolExecutor(max_workers=len(missing)) as ex:
+            for name, res in zip(missing, ex.map(lambda n: _collect(n, attempt), missing)):
+                if res is not None:
+                    result[name] = res
+        missing = [n for n in missing if n not in result]
+
+    got = [n for n in LOCATIONS if result.get(n)]
+    print(f"  [미세먼지] {len(got)}/{len(LOCATIONS)}개 지역 수집 (요청 {attempt}회차, {time.monotonic() - started:.1f}초, "
+          f"예비 측정소: {', '.join(n for n in got if result[n]['is_fallback']) or '없음'}, "
+          f"못 받음: {', '.join(n for n in LOCATIONS if n not in got) or '없음'})")
+    return result
 
 KMA_HUB_URL = "https://apihub.kma.go.kr/api/typ01/cgi-bin/url/nph-aws2_min"
 HUB_BUDGET = 60.0        # 관측소 값 재시도에 쓰는 최대 시간(초)
@@ -670,13 +701,15 @@ def generate_forecast_summary(loc_name, data):
 # ============================================================
 # 지역별 수집 및 데이터 결합 (Fallback 강화)
 # ============================================================
-def process_location(name, cfg, now, today_str, alerts_data, hub_future, existing_loc=None, existing_base_date=None):
+def process_location(name, cfg, now, today_str, alerts_data, hub_future, dust_future, existing_loc=None, existing_base_date=None):
     nx, ny = cfg['nx'], cfg['ny']
 
     ncst = fetch_ncst(nx, ny, now)
     u_items = fetch_ultra_fcst(nx, ny, now)
     v_items = fetch_vilage_fcst(nx, ny, now, today_str)
-    air = fetch_air(cfg['station'], cfg.get('fallback_station'))
+    air = dust_future.result().get(name) or {
+        'pm10': '-', 'pm10_grade': '-', 'pm25': '-', 'pm25_grade': '-',
+        'is_fallback': False, 'station_used': cfg['station'], 'primary_station': cfg['station']}
     kma_obs = hub_future.result().get(cfg.get('kma_stn'))
 
     ov_data = get_period_overviews(now, today_str, ncst, u_items, v_items)
@@ -1098,10 +1131,11 @@ def main():
         except Exception:
             existing_data = None
 
-    # 관측소 실측값은 재시도 시간을 벌 수 있도록 가장 먼저, 다른 수집과 나란히 받는다
-    hub_exec = ThreadPoolExecutor(max_workers=1)
-    hub_future = hub_exec.submit(fetch_hub_observations, [cfg['kma_stn'] for cfg in LOCATIONS.values()])
-    hub_exec.shutdown(wait=False)
+    # 관측소 실측값과 미세먼지는 재시도 시간을 벌 수 있도록 가장 먼저, 다른 수집과 나란히 받는다
+    early_exec = ThreadPoolExecutor(max_workers=2)
+    hub_future = early_exec.submit(fetch_hub_observations, [cfg['kma_stn'] for cfg in LOCATIONS.values()])
+    dust_future = early_exec.submit(fetch_dust_observations)
+    early_exec.shutdown(wait=False)
 
     # 특보 및 미세먼지 경보 병렬 수집
     with ThreadPoolExecutor(max_workers=2) as alert_exec:
@@ -1125,7 +1159,7 @@ def main():
         cfg = LOCATIONS[name]
         existing_loc = existing_data.get('locations', {}).get(name) if existing_data else None
         try:
-            res = process_location(name, cfg, now, today_str, combined_alerts, hub_future, existing_loc, existing_base_date)
+            res = process_location(name, cfg, now, today_str, combined_alerts, hub_future, dust_future, existing_loc, existing_base_date)
             return name, res
         except Exception as e:
             print(f"  [{name}] 수집 오류: {e}")
