@@ -53,6 +53,12 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           KMA_API_HUB_KEY: ${{ secrets.KMA_API_HUB_KEY }}
 
+      - name: Probe
+        if: steps.net.outputs.reachable == 'true'
+        run: python -u scripts/_probe.py
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+
       - name: Commit and push
         if: steps.net.outputs.reachable == 'true'
         run: |
