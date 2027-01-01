@@ -201,6 +201,42 @@ body {
   border: 1px solid rgba(124, 58, 237, 0.2);
 }
 
+/* 갱신한 지 오래된 기준 시각, 이전에 받은 값을 그대로 보여주는 항목의 안내 */
+.time-badge.stale {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.5);
+  font-weight: 600;
+}
+[data-theme="light"] .time-badge.stale { color: #b45309; }
+.kept-note {
+  margin-top: 0.28rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #fbbf24;
+  word-break: keep-all;
+}
+[data-theme="light"] .kept-note { color: #b45309; }
+.alert-check-btn {
+  margin-top: 0.15rem;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: #fbbf24;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  word-break: keep-all;
+  cursor: pointer;
+}
+.alert-check-btn:hover { text-decoration: underline; }
+[data-theme="light"] .alert-check-btn { color: #b45309; }
+.alert-unknown {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
 .api-status-badge {
   background: rgba(245, 158, 11, 0.12);
   color: #d97706;
@@ -409,7 +445,7 @@ body {
   padding: 0.4rem 0.2rem !important;
 }
 
-.yp-weekly-btn {
+.weekly-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -430,20 +466,57 @@ body {
   box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
   transition: transform var(--transition), box-shadow var(--transition);
 }
-.yp-weekly-btn:hover {
+.weekly-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
 }
-.yp-weekly-btn:active {
+.weekly-btn:active {
   transform: scale(0.96);
 }
 
-/* ---- Yangpyeong Weekly Forecast Modal & Table ---- */
-.yp-weekly-modal-content {
+/* ---- 시간대별 · 주간 예보 모달 ---- */
+.weekly-modal-content {
   max-width: 760px;
   width: 95vw;
 }
-.yp-weekly-scroll-hint {
+.detail-heading {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.hourly-legend {
+  margin-left: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.modal-hourly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 0.5rem 0;
+  margin-bottom: 1.3rem;
+  padding: 0.7rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.hourly-cell {
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  white-space: nowrap;
+}
+.hourly-time { color: var(--text-secondary); }
+.hourly-cell.new-day .hourly-time { font-weight: 700; color: var(--accent); }
+.hourly-icon { font-size: 1.15rem; line-height: 1.5; }
+.hourly-temp { font-weight: 700; color: var(--text-primary); }
+.hourly-pop { font-size: 0.72rem; color: var(--accent); }
+.weekly-empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+.weekly-scroll-hint {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -453,7 +526,7 @@ body {
   margin-bottom: 0.4rem;
   font-weight: 500;
 }
-.yp-weekly-table-wrapper {
+.weekly-table-wrapper {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin-top: 0.2rem;
@@ -461,7 +534,7 @@ body {
   border: 1px solid var(--border);
   box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.03);
 }
-.yp-weekly-table {
+.weekly-table {
   width: 100%;
   min-width: 580px;
   border-collapse: separate;
@@ -469,45 +542,45 @@ body {
   text-align: center;
   font-size: 0.88rem;
 }
-.yp-weekly-table th, .yp-weekly-table td {
+.weekly-table th, .weekly-table td {
   padding: 0.7rem 0.4rem;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
-.yp-weekly-table th {
+.weekly-table th {
   background: var(--bg-hover);
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.82rem;
   border-right: 1px solid var(--border);
 }
-.yp-weekly-table th:last-child,
-.yp-weekly-table td:last-child {
+.weekly-table th:last-child,
+.weekly-table td:last-child {
   border-right: none;
 }
-.yp-weekly-table td {
+.weekly-table td {
   border-right: 1px solid var(--border);
 }
-.yp-weekly-table td.temp-cell {
+.weekly-table td.temp-cell {
   font-weight: 600;
 }
-.yp-weekly-table td .temp-min {
+.weekly-table td .temp-min {
   color: #2563eb;
   font-weight: 700;
   white-space: nowrap;
 }
-.yp-weekly-table td .temp-max {
+.weekly-table td .temp-max {
   color: #dc2626;
   font-weight: 700;
   white-space: nowrap;
 }
-.yp-weekly-table td .wind-dir {
+.weekly-table td .wind-dir {
   display: block;
   font-size: 0.8rem;
   color: var(--text-primary);
   white-space: nowrap;
 }
-.yp-weekly-table td .wind-speed {
+.weekly-table td .wind-speed {
   display: block;
   font-size: 0.76rem;
   color: var(--text-muted);
@@ -515,8 +588,8 @@ body {
 }
 
 /* 피벗(가로-세로 전환) 및 좌측 카테고리열 Sticky 고정 스타일 */
-.yp-weekly-table-pivoted .yp-th-cat,
-.yp-weekly-table-pivoted .yp-td-cat {
+.weekly-table-pivoted .weekly-th-cat,
+.weekly-table-pivoted .weekly-td-cat {
   position: sticky;
   left: 0;
   z-index: 3;
@@ -531,15 +604,15 @@ body {
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.08);
   border-right: 2px solid var(--border);
 }
-.yp-weekly-table-pivoted thead .yp-th-cat {
+.weekly-table-pivoted thead .weekly-th-cat {
   z-index: 4;
 }
 /* '구름많음/흐리고 비' 같은 긴 중기예보 문구는 칸 안에서 줄바꿈 */
-.yp-cell-overview span {
+.weekly-cell-overview span {
   white-space: normal;
   word-break: keep-all;
 }
-.yp-cell-overview {
+.weekly-cell-overview {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1280,7 +1353,7 @@ tbody tr:nth-child(odd) td:not(.cat-main):not(.cat-sub) {
     z-index: 30;
   }
 
-  /* 맨 아래 '상세예보' 행 라벨도 다른 행 이름처럼 고정 */
+  /* 맨 아래 '시간별·주간예보' 행 라벨도 다른 행 이름처럼 고정 */
   tfoot .tfoot-label {
     background: var(--bg-category-solid);
     box-shadow: 3px 0 6px rgba(0, 0, 0, 0.10);
@@ -1618,7 +1691,7 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
    ======================================================== */
 .mobile-dashboard,
 .mobile-pc-return-bar,
-.yp-weekly-mobile-list {
+.weekly-mobile-list {
   display: none;
 }
 
@@ -1739,6 +1812,12 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     background: rgba(37, 99, 235, 0.1);
     border-color: rgba(37, 99, 235, 0.2);
   }
+  .m-time-badge.stale {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+  [data-theme="light"] .m-time-badge.stale { color: #b45309; }
   .m-refresh-status {
     font-size: 0.72rem;
     font-weight: 600;
@@ -2009,7 +2088,7 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     color: var(--text-primary);
     word-break: keep-all;
   }
-  .m-yp-weekly-btn {
+  .m-weekly-btn {
     width: 100%;
     padding: 0.7rem 0.9rem;
     border: none;
@@ -2027,7 +2106,7 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
     transition: transform 0.15s ease;
   }
-  .m-yp-weekly-btn:active {
+  .m-weekly-btn:active {
     transform: scale(0.98);
   }
 
@@ -2151,6 +2230,28 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     line-height: 1.35;
   }
 
+  .m-hourly-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.85rem 0.9rem 0.6rem;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    min-width: 0;
+  }
+  .m-hourly-strip {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    padding-bottom: 0.3rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .m-hourly-strip .hourly-cell {
+    flex: 0 0 auto;
+    min-width: 42px;
+  }
+
   .m-no-alert-strip {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -2159,6 +2260,8 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.6rem;
     font-size: 0.8rem;
     color: var(--text-secondary);
   }
@@ -2343,16 +2446,17 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     font-size: 0.86rem;
   }
 
-  /* ---- 양평 주간예보: 모바일에서는 세로 7일 카드 리스트로 표시 ---- */
-  html:not(.force-pc-view) .yp-weekly-table-wrapper {
+  /* ---- 주간예보: 모바일에서는 세로 7일 카드 리스트로 표시 ---- */
+  html:not(.force-pc-view) .modal-hourly,
+  html:not(.force-pc-view) .weekly-table-wrapper {
     display: none;
   }
-  html:not(.force-pc-view) .yp-weekly-mobile-list {
+  html:not(.force-pc-view) .weekly-mobile-list {
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
   }
-  .yp-mobile-day-card {
+  .weekly-mobile-day-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2362,27 +2466,27 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     background: var(--bg-cell-alt);
     border: 1px solid var(--border);
   }
-  .yp-mobile-day-card.today {
+  .weekly-mobile-day-card.today {
     background: rgba(56, 189, 248, 0.12);
     border-color: rgba(56, 189, 248, 0.32);
   }
-  [data-theme="light"] .yp-mobile-day-card.today {
+  [data-theme="light"] .weekly-mobile-day-card.today {
     background: rgba(37, 99, 235, 0.08);
     border-color: rgba(37, 99, 235, 0.24);
   }
-  .yp-mobile-date-col {
+  .weekly-mobile-date-col {
     min-width: 5.2rem;
   }
-  .yp-mobile-date {
+  .weekly-mobile-date {
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--text-primary);
   }
-  .yp-mobile-label {
+  .weekly-mobile-label {
     font-size: 0.72rem;
     color: var(--text-dim);
   }
-  .yp-mobile-ov-col {
+  .weekly-mobile-ov-col {
     flex: 1;
     display: flex;
     align-items: center;
@@ -2394,16 +2498,16 @@ tbody tr:nth-child(8) { animation-delay: 0.16s; }
     text-align: center;
     word-break: keep-all;
   }
-  .yp-mobile-right-col {
+  .weekly-mobile-right-col {
     text-align: right;
     min-width: 5.5rem;
   }
-  .yp-mobile-temps {
+  .weekly-mobile-temps {
     font-size: 0.85rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .yp-mobile-wind {
+  .weekly-mobile-wind {
     font-size: 0.72rem;
     color: var(--text-dim);
     margin-top: 0.1rem;

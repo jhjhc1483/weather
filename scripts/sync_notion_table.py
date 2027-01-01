@@ -238,6 +238,8 @@ def c_alerts(loc):
             tail = " ".join(x for x in (status, eff) if x and x != "발효중")
             if tail:
                 parts.append(t(f" {tail}", color="gray"))
+            if a.get("checked_at"):   # 이번에 확인하지 못해 남겨 둔 이전 특보
+                parts.append(t(f" {a['checked_at'][11:16]} 확인", color="gray"))
     return cell(*parts)
 
 
